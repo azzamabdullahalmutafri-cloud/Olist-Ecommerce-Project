@@ -1,0 +1,83 @@
+table delay_alert_by_month
+	lineageTag: 1507589c-ebe0-42ad-a3e5-e2b93c6f363a
+
+	column month
+		dataType: string
+		lineageTag: 21363676-a505-41cb-a33b-0e5af97840fa
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column orders
+		dataType: double
+		lineageTag: 03147ea8-ffb4-482f-9b3b-cd2ab922e222
+		summarizeBy: sum
+		sourceColumn: orders
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column late_rate
+		dataType: double
+		lineageTag: 05e94996-9f53-40d5-9184-8d2338af723a
+		summarizeBy: sum
+		sourceColumn: late_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column flagged_old_rule
+		dataType: double
+		lineageTag: 3efd8c8e-0634-4a71-92d1-b32a03b01492
+		summarizeBy: sum
+		sourceColumn: flagged_old_rule
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column flagged_new_rule
+		dataType: double
+		lineageTag: 1819c685-8f0f-4789-a507-6b473ff969fb
+		summarizeBy: sum
+		sourceColumn: flagged_new_rule
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column recall_old_rule
+		dataType: double
+		lineageTag: 7fe19c28-4968-424b-91ec-eebb116ccb40
+		summarizeBy: sum
+		sourceColumn: recall_old_rule
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column recall_new_rule
+		dataType: double
+		lineageTag: cc25af8d-919c-4112-b768-75d16c60c3bc
+		summarizeBy: sum
+		sourceColumn: recall_new_rule
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition delay_alert_by_month = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "delay_alert_by_month.parquet"))
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

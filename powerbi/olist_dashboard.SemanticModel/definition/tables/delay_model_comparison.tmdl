@@ -1,0 +1,51 @@
+table delay_model_comparison
+	lineageTag: 143e94f3-2d97-4902-993d-569e8f8a1742
+
+	column model
+		dataType: string
+		lineageTag: 1d274c1f-3191-4405-886b-79f24ad64354
+		summarizeBy: none
+		sourceColumn: model
+
+		annotation SummarizationSetBy = Automatic
+
+	column type
+		dataType: string
+		lineageTag: ce1da4da-22b2-46a8-ab91-48df3e6af3e1
+		summarizeBy: none
+		sourceColumn: type
+
+		annotation SummarizationSetBy = Automatic
+
+	column mae_days
+		dataType: double
+		lineageTag: 476d2eb4-06d6-43ec-8e70-71e5afce4b06
+		summarizeBy: sum
+		sourceColumn: mae_days
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column better_than_olist
+		dataType: double
+		lineageTag: 6abd6e9b-671c-4b73-947b-836fb4c4c2c3
+		summarizeBy: sum
+		sourceColumn: better_than_olist
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition delay_model_comparison = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "delay_model_comparison.parquet"))
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

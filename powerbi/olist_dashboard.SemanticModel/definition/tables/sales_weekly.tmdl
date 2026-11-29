@@ -1,0 +1,98 @@
+table sales_weekly
+	lineageTag: e4c2526b-d918-4ccf-a84e-4e7998a0feca
+
+	column week_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c9fb3057-7cdf-412d-8dd1-481a89420cee
+		summarizeBy: none
+		sourceColumn: week_start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column level
+		dataType: string
+		lineageTag: bedc55af-1055-4c6d-b153-383103e68d00
+		summarizeBy: none
+		sourceColumn: level
+
+		annotation SummarizationSetBy = Automatic
+
+	column key
+		dataType: string
+		lineageTag: da436d83-9000-4b90-afd5-066faacaec32
+		summarizeBy: none
+		sourceColumn: key
+
+		annotation SummarizationSetBy = Automatic
+
+	column revenue
+		dataType: double
+		lineageTag: 566ca2e0-f9d8-4561-86f2-0052329f9440
+		summarizeBy: sum
+		sourceColumn: revenue
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column n_orders
+		dataType: int64
+		formatString: 0
+		lineageTag: ca111280-4303-4625-ae6d-475b0bbc44ed
+		summarizeBy: sum
+		sourceColumn: n_orders
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_order_value
+		dataType: double
+		lineageTag: 39aca8fb-919a-4f5a-a6a6-524840a9f158
+		summarizeBy: sum
+		sourceColumn: avg_order_value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column n_holidays
+		dataType: int64
+		formatString: 0
+		lineageTag: 3fbcbc6d-3c07-42d3-8bf1-afcbb03e9122
+		summarizeBy: sum
+		sourceColumn: n_holidays
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_black_friday_week
+		dataType: int64
+		formatString: 0
+		lineageTag: 974e0e27-ec5a-4cc0-9072-0dd0f9f48135
+		summarizeBy: sum
+		sourceColumn: is_black_friday_week
+
+		annotation SummarizationSetBy = Automatic
+
+	column use_for_training
+		dataType: int64
+		formatString: 0
+		lineageTag: a94a7e16-df23-4a5c-8713-72558f236cb5
+		summarizeBy: sum
+		sourceColumn: use_for_training
+
+		annotation SummarizationSetBy = Automatic
+
+	partition sales_weekly = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "sales_weekly.parquet"))
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

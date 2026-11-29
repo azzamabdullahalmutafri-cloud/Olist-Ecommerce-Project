@@ -1,0 +1,89 @@
+table sellers
+	lineageTag: 0b918206-c864-4be9-a98a-ab539b7b1523
+
+	column seller_id
+		dataType: string
+		lineageTag: bb0b7cb9-d78a-4287-974a-0c4e1889e8b1
+		summarizeBy: none
+		sourceColumn: seller_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column seller_state
+		dataType: string
+		lineageTag: 3f33215b-ea05-4b77-bf4b-9bbc3459fe16
+		summarizeBy: none
+		sourceColumn: seller_state
+
+		annotation SummarizationSetBy = Automatic
+
+	column delivered_orders
+		dataType: int64
+		formatString: 0
+		lineageTag: 7625b378-2541-4ab6-b22c-1310d03e8f32
+		summarizeBy: none
+		sourceColumn: delivered_orders
+
+		annotation SummarizationSetBy = Automatic
+
+	column late_rate
+		dataType: double
+		lineageTag: ef032bd3-3dee-4bed-b844-dbb4f525bd77
+		summarizeBy: none
+		sourceColumn: late_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column avg_delivery_days
+		dataType: double
+		lineageTag: 3c56da93-a368-40c3-9de1-17b4b1e5503a
+		summarizeBy: none
+		sourceColumn: avg_delivery_days
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column avg_review
+		dataType: double
+		lineageTag: 1d8e0b5b-2d8c-4bd6-b0c5-24fcb6f9e8e6
+		summarizeBy: none
+		sourceColumn: avg_review
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column revenue
+		dataType: double
+		lineageTag: ddc7d76e-4324-4089-bcac-0b9fb6a6d40f
+		summarizeBy: none
+		sourceColumn: revenue
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column enough_orders
+		dataType: int64
+		formatString: 0
+		lineageTag: eb6a61b8-3efd-471d-af80-bbe2e669fa91
+		summarizeBy: none
+		sourceColumn: enough_orders
+
+		annotation SummarizationSetBy = Automatic
+
+	partition sellers = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "sellers.parquet"))
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,31 @@
+# Tested with Python 3.12 on Windows 11 (RTX 3060)
+
+# Data pipeline
+pandas>=2.1
+numpy>=1.26
+pyarrow>=14.0
+pyyaml>=6.0
+holidays>=0.40
+kaggle>=1.6            # optional: python run_pipeline.py --download
+
+# Machine learning
+scikit-learn
+lightgbm>=4.0
+optuna
+matplotlib
+catboost               # optional (03b experiment E2)
+
+# Deep learning (sales forecast). Install PyTorch with CUDA FIRST:
+#   python -m pip install torch --index-url https://download.pytorch.org/whl/cu132
+chronos-forecasting
+timesfm[torch]
+neuralforecast
+
+# Notebooks
+jupyter
+
+# AI agent (agent/): local LLM via Ollama + RAG
+streamlit>=1.50
+requests
+tabulate               # markdown tables for the agent
+pytest                 # optional: python -m pytest agent/tests

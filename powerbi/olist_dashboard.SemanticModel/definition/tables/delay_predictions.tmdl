@@ -1,0 +1,281 @@
+table delay_predictions
+	lineageTag: 3d58bd35-1075-414f-bdd9-6b6097c0f043
+
+	column order_id
+		dataType: string
+		lineageTag: 37f07ba0-84ec-4d7b-b4f2-f2f05ffd098d
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_status
+		dataType: string
+		lineageTag: e2f3fa2d-5123-4ceb-87bf-4c8497a27377
+		summarizeBy: none
+		sourceColumn: order_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column purchase_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 05f28380-faed-46e8-b576-fd864187f6b4
+		summarizeBy: none
+		sourceColumn: purchase_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column estimated_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 4d2c410d-88c0-4460-a7a8-f4044f5a099f
+		summarizeBy: none
+		sourceColumn: estimated_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column eta_p50
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: df105865-ac38-457c-9575-954262c3c7c8
+		summarizeBy: none
+		sourceColumn: eta_p50
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column eta_p90
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: dd83c1ae-d206-49bd-b493-c7ba5df9616f
+		summarizeBy: none
+		sourceColumn: eta_p90
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column delivery_days_p50
+		dataType: double
+		lineageTag: ea79b461-9ae3-4a92-b921-75b439026f98
+		summarizeBy: sum
+		sourceColumn: delivery_days_p50
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column delivery_days_p90
+		dataType: double
+		lineageTag: 154301b2-2e5a-4849-a69a-c8af9409c933
+		summarizeBy: sum
+		sourceColumn: delivery_days_p90
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column delay_days_pred
+		dataType: double
+		lineageTag: 6d427738-4aee-49ef-9505-1cac01e2bfa9
+		summarizeBy: sum
+		sourceColumn: delay_days_pred
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column delay_days_p90
+		dataType: double
+		lineageTag: 5296d063-2f62-4156-849c-977681879f76
+		summarizeBy: sum
+		sourceColumn: delay_days_p90
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column at_risk
+		dataType: int64
+		formatString: 0
+		lineageTag: 4e8c41c5-d3eb-4a03-89dc-578caddd71cc
+		summarizeBy: sum
+		sourceColumn: at_risk
+
+		annotation SummarizationSetBy = Automatic
+
+	column reason_1
+		dataType: string
+		lineageTag: abc348d1-7a6b-4271-96b2-16a9ac68309b
+		summarizeBy: none
+		sourceColumn: reason_1
+
+		annotation SummarizationSetBy = Automatic
+
+	column reason_2
+		dataType: string
+		lineageTag: 254eb6aa-1f70-4109-aa26-f3a94c05c78c
+		summarizeBy: none
+		sourceColumn: reason_2
+
+		annotation SummarizationSetBy = Automatic
+
+	column reason_3
+		dataType: string
+		lineageTag: 67d2e2a2-1f2e-497c-a10b-e487537f1086
+		summarizeBy: none
+		sourceColumn: reason_3
+
+		annotation SummarizationSetBy = Automatic
+
+	column actual_delivery_days
+		dataType: double
+		lineageTag: 208e579c-5e5e-4a7d-8175-6db079a7b2ea
+		summarizeBy: sum
+		sourceColumn: actual_delivery_days
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column actual_delay_days
+		dataType: double
+		lineageTag: 976eeef5-96d9-4733-98e5-1ffe2011566c
+		summarizeBy: sum
+		sourceColumn: actual_delay_days
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column split
+		dataType: string
+		lineageTag: 6624a17f-b767-47ad-a3f8-a49ed03eb30d
+		summarizeBy: none
+		sourceColumn: split
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_variant
+		dataType: string
+		lineageTag: f7eef48a-7811-4bbf-bccc-af4bc3e5e631
+		summarizeBy: none
+		sourceColumn: model_variant
+
+		annotation SummarizationSetBy = Automatic
+
+	column at_risk_p90
+		dataType: int64
+		formatString: 0
+		lineageTag: 6bb90608-0a02-4386-9bab-4b6b8c386f86
+		summarizeBy: sum
+		sourceColumn: at_risk_p90
+
+		annotation SummarizationSetBy = Automatic
+
+	column alert_threshold
+		dataType: double
+		lineageTag: 3a73887c-52e2-46fe-aa72-00b493dc3fd7
+		summarizeBy: sum
+		sourceColumn: alert_threshold
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column customer_state
+		dataType: string
+		lineageTag: 2aafaef8-b7f2-42be-97b9-e8f6653b2a8a
+		summarizeBy: none
+		sourceColumn: customer_state
+
+		annotation SummarizationSetBy = Automatic
+
+	column seller_state
+		dataType: string
+		lineageTag: 95a3f23b-8638-48ff-8ef9-9151a7e6a4fa
+		summarizeBy: none
+		sourceColumn: seller_state
+
+		annotation SummarizationSetBy = Automatic
+
+	column seller_id
+		dataType: string
+		lineageTag: 7ac8d66e-4b25-487b-a4a8-35c167477739
+		summarizeBy: none
+		sourceColumn: seller_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_category
+		dataType: string
+		lineageTag: 777557b3-f741-4af1-9369-d6226d43a425
+		summarizeBy: none
+		sourceColumn: product_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column promised_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 8aeb6717-e9ca-41f1-be10-556ab6ab3a8c
+		summarizeBy: sum
+		sourceColumn: promised_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column main_reason
+		dataType: string
+		lineageTag: 5e2c90c5-7b79-4efd-a884-3a432db64bb6
+		summarizeBy: none
+		sourceColumn: main_reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column actually_late
+		dataType: int64
+		formatString: 0
+		lineageTag: 8581abab-6ac2-4d6e-85f2-0d1e74f7c212
+		summarizeBy: sum
+		sourceColumn: actually_late
+
+		annotation SummarizationSetBy = Automatic
+
+	column abs_error_days
+		dataType: double
+		lineageTag: 86442321-2ce9-41af-8962-d5b57fc996a2
+		summarizeBy: sum
+		sourceColumn: abs_error_days
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column olist_abs_error_days
+		dataType: double
+		lineageTag: 2c552f45-e738-4e37-bceb-44148ea1b84f
+		summarizeBy: sum
+		sourceColumn: olist_abs_error_days
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition delay_predictions = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "delay_predictions.parquet"))
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

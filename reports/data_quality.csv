@@ -1,0 +1,5 @@
+column,n_values,largest_value,smallest_value,IR,entropy,severe,candidate_for_split
+customer_state,9,SP,DF,19.5,0.81,True,True
+seller_state,6,SP,SC,19.2,0.59,True,True
+product_category,17,Other,stationery,8.1,0.94,False,False
+payment_type,4,credit_card,Other,49.0,0.51,True,True

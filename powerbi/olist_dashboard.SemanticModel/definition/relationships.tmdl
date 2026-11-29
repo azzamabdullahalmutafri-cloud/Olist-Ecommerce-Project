@@ -1,0 +1,16 @@
+relationship AutoDetected_2dfff1b3-fe6e-4b28-8373-61dca1574350
+	fromColumn: orders.seller_id
+	toColumn: sellers.seller_id
+
+relationship AutoDetected_7731ee29-c3b3-48e6-9103-3ed8ea4cb073
+	fromColumn: delay_predictions.seller_id
+	toColumn: sellers.seller_id
+
+relationship rel_dates_orders
+	fromColumn: orders.purchase_date
+	toColumn: dates.date
+
+relationship rel_dates_delay_predictions
+	fromColumn: delay_predictions.purchase_date
+	toColumn: dates.date
+

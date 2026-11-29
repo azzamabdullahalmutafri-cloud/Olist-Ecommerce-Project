@@ -1,0 +1,29 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["DataFolder","orders","dates","sellers","sales_weekly","sales_forecast_chart","next_week_forecast","sales_model_comparison","delay_predictions","delay_model_comparison","delay_alert_by_month"]
+
+annotation PBI_ProTooling = ["TMDLView_Desktop","DevMode"]
+
+ref table orders
+ref table dates
+ref table sellers
+ref table sales_weekly
+ref table sales_forecast_chart
+ref table next_week_forecast
+ref table sales_model_comparison
+ref table delay_predictions
+ref table delay_model_comparison
+ref table delay_alert_by_month
+ref table _Measures
+
+ref cultureInfo en-US
+

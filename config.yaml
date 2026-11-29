@@ -1,0 +1,83 @@
+# Olist Capstone - pipeline configuration
+# All relative paths are resolved from the project root (the folder that contains this file).
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  db_path: data/processed/olist.db
+  reports_dir: reports
+  log_file: logs/pipeline.log
+
+raw_files:
+  orders: olist_orders_dataset.csv
+  order_items: olist_order_items_dataset.csv
+  customers: olist_customers_dataset.csv
+  sellers: olist_sellers_dataset.csv
+  products: olist_products_dataset.csv
+  payments: olist_order_payments_dataset.csv
+  reviews: olist_order_reviews_dataset.csv
+  geolocation: olist_geolocation_dataset.csv
+  category_translation: product_category_name_translation.csv
+
+ingest:
+  kaggle_dataset: olistbr/brazilian-ecommerce
+  # If true and files are missing, download them with the Kaggle API (needs kaggle.json).
+  download_if_missing: false
+
+validate:
+  # If true, the pipeline stops when any check with severity "error" fails.
+  fail_on_error: false
+  # Values above Q3 + k * IQR are reported as extreme (info only).
+  iqr_k: 3.0
+
+clean:
+  # Bounding box of Brazil. Geolocation points outside it are dropped.
+  brazil_bounds:
+    lat_min: -33.75
+    lat_max: 5.27
+    lng_min: -73.99
+    lng_max: -34.79
+  missing_category_label: unknown
+  # Categories that exist in products but not in the translation file.
+  extra_translations:
+    pc_gamer: pc_gamer
+    portateis_cozinha_e_preparadores_de_alimentos: portable_kitchen_and_food_preparers
+
+targets:
+  # Orders with these statuses are excluded from sales and from delay training.
+  excluded_statuses: [canceled, unavailable]
+
+sales:
+  # Weeks run Monday to Sunday.
+  week_rule: W-SUN
+  # Training window for the sales forecast. Confirm these in the EDA:
+  # late 2016 is sparse and the last weeks of 2018 are incomplete.
+  train_start: "2017-01-02"
+  train_end: "2018-08-13"
+  # States / categories with fewer distinct orders than this are merged into "Other".
+  min_orders_per_key: 1000
+
+imbalance:
+  columns: [customer_state, seller_state, product_category, payment_type]
+  # A value is kept only if it has at least min_rows orders AND min_late late orders.
+  min_rows: 2000
+  min_late: 100
+  # Columns with an imbalance ratio above this become candidates for segmentation.
+  ir_limit: 10
+  save_segments: true
+
+agent:
+  # Local LLM served by Ollama (https://ollama.com). Pull once: ollama pull gemma4:26b
+  ollama_url: http://localhost:11434
+  chat_model: gemma4:26b
+  # Multilingual embeddings for RAG (Arabic/English questions -> Portuguese reviews). ollama pull bge-m3
+  embed_model: bge-m3
+  think: false            # Gemma 4 thinking mode (slower, sometimes better on hard questions)
+  temperature: 0.2
+  num_ctx: 16384          # context window; lower it if the GPU runs out of memory
+  max_steps: 6            # max tool calls per question
+  sql_row_limit: 200
+  sql_timeout_s: 15
+  index_dir: agent/index
+  knowledge_dir: agent/knowledge
+  powerbi_project: powerbi/olist_dashboard

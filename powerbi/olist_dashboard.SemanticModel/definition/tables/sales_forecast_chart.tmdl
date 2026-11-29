@@ -1,0 +1,106 @@
+table sales_forecast_chart
+	lineageTag: 934fbc80-53ba-4e90-b55b-863681fe6418
+
+	column week_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 769b80f0-6409-4e5a-8b4f-2b49f421db3b
+		summarizeBy: none
+		sourceColumn: week_start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column level
+		dataType: string
+		lineageTag: 73cc12b3-21d1-480e-bd4e-6ec0ffadd6cf
+		summarizeBy: none
+		sourceColumn: level
+
+		annotation SummarizationSetBy = Automatic
+
+	column key
+		dataType: string
+		lineageTag: 75b70873-12ff-41fc-a08f-d7899ec2e19f
+		summarizeBy: none
+		sourceColumn: key
+
+		annotation SummarizationSetBy = Automatic
+
+	column metric
+		dataType: string
+		lineageTag: 3fe51da7-8630-494b-8a3a-862a84c1d8b1
+		summarizeBy: none
+		sourceColumn: metric
+
+		annotation SummarizationSetBy = Automatic
+
+	column actual
+		dataType: double
+		lineageTag: 7fe7c212-994d-4fa1-8c4f-a45b5271537c
+		summarizeBy: sum
+		sourceColumn: actual
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column row_type
+		dataType: string
+		lineageTag: cd5d39a4-e23a-4c17-9c34-2a3f51b89dc7
+		summarizeBy: none
+		sourceColumn: row_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column forecast_p10
+		dataType: double
+		lineageTag: ce8dd29d-3d10-4654-a81f-b038eb753ca9
+		summarizeBy: sum
+		sourceColumn: forecast_p10
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column forecast_p50
+		dataType: double
+		lineageTag: 550a0541-626a-469f-a058-f8cf9939c56d
+		summarizeBy: sum
+		sourceColumn: forecast_p50
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column forecast_p90
+		dataType: double
+		lineageTag: cda31368-baa1-413a-849d-0c3dcf4c2e45
+		summarizeBy: sum
+		sourceColumn: forecast_p90
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column model
+		dataType: string
+		lineageTag: dfdbf07d-3985-4f4f-9d9d-d8bb29c08ea5
+		summarizeBy: none
+		sourceColumn: model
+
+		annotation SummarizationSetBy = Automatic
+
+	partition sales_forecast_chart = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "sales_forecast_chart.parquet"))
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

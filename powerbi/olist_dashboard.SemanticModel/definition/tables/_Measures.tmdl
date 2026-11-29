@@ -1,0 +1,189 @@
+table _Measures
+	lineageTag: 8d9d9bca-d7f6-4e4c-89ef-bcf122071010
+
+	measure Revenue = CALCULATE(SUM(orders[order_value]), orders[revenue_counted] = 1)
+		formatString: R$ #,0
+		displayFolder: Overview
+		lineageTag: ed2a220e-1f5a-4c71-8f76-e49fc9aec1af
+
+	measure Orders = CALCULATE(COUNTROWS(orders), orders[revenue_counted] = 1)
+		formatString: #,0
+		displayFolder: Overview
+		lineageTag: 1df76109-4fac-4bd2-b6d9-ecf1c2974f47
+
+	measure 'Avg Order Value' = DIVIDE([Revenue], [Orders])
+		formatString: R$ #,0
+		displayFolder: Overview
+		lineageTag: 231cf351-20ee-438e-bbda-6389932fa477
+
+	measure 'Delivered Orders' = CALCULATE(COUNTROWS(orders), orders[delivered] = 1)
+		formatString: #,0
+		displayFolder: Delivery
+		lineageTag: 0a899fcf-3594-4b95-96d6-243a1d93db90
+
+	measure 'On-Time %' = DIVIDE(CALCULATE(COUNTROWS(orders), orders[delivered] = 1, orders[is_late] = 0), [Delivered Orders])
+		formatString: 0.0%
+		displayFolder: Delivery
+		lineageTag: eedcabdb-9ee2-46e9-82fa-d461dd08f145
+
+	measure 'Late Rate' = DIVIDE(CALCULATE(COUNTROWS(orders), orders[delivered] = 1, orders[is_late] = 1), [Delivered Orders])
+		formatString: 0.0%
+		displayFolder: Delivery
+		lineageTag: 9f7703a8-08a4-44f2-b63f-51db25bb1e3e
+
+	measure 'Avg Review' = AVERAGE(orders[review_score])
+		formatString: 0.00
+		displayFolder: Overview
+		lineageTag: d38cdacc-6fe3-43c2-9595-62c638f481a5
+
+	measure 'Avg Delay Days' = CALCULATE(AVERAGE(orders[delay_days]), orders[delivered] = 1)
+		formatString: 0.0
+		displayFolder: Delivery
+		lineageTag: fb336f17-3cde-470c-b12f-f989f21c636b
+
+	measure 'Next Week Revenue' = CALCULATE(SUM(next_week_forecast[p50]), next_week_forecast[level] = "total", next_week_forecast[metric] = "Revenue")
+		formatString: R$ #,0
+		displayFolder: Forecast
+		lineageTag: 8b4cd052-00e7-4671-b586-c61719e104e9
+
+	measure 'Next Week Orders' = CALCULATE(SUM(next_week_forecast[p50]), next_week_forecast[level] = "total", next_week_forecast[metric] = "Orders")
+		formatString: #,0
+		displayFolder: Forecast
+		lineageTag: 980978ef-0698-48d1-877c-adea3a054ce4
+
+	measure 'Next Week Range' = VAR lo = CALCULATE(SUM(next_week_forecast[p10]), next_week_forecast[level] = "total", next_week_forecast[metric] = "Revenue") VAR hi = CALCULATE(SUM(next_week_forecast[p90]), next_week_forecast[level] = "total", next_week_forecast[metric] = "Revenue") RETURN "P10-P90: R$ " & FORMAT(lo, "#,0") & " - " & FORMAT(hi, "#,0")
+		displayFolder: Forecast
+		lineageTag: e213eb84-d43d-47eb-bf6a-b01a7d86e789
+
+	measure 'Avg Delivery Days' = CALCULATE(AVERAGE(orders[delivery_days]), orders[delivered] = 1)
+		formatString: 0.0
+		displayFolder: Delivery
+		lineageTag: 65701ff8-500d-405b-bf5a-8b2be482d1c8
+
+	measure 'Freight Share' = DIVIDE([Total Freight], [Revenue])
+		formatString: 0.0%
+		displayFolder: Sales
+		lineageTag: 839a6908-ca55-487e-aa4f-f2bcaad09d7c
+
+	measure 'Total Revenue' = CALCULATE(SUM(orders[items_price]), orders[revenue_counted] = 1)
+		formatString: R$ #,0
+		displayFolder: Sales
+		lineageTag: fd5364f7-be9d-46b7-b89c-9c3fa187bbe0
+
+	measure 'Total GMV' = [Revenue]
+		formatString: R$ #,0
+		displayFolder: Sales
+		lineageTag: 9bd78ec6-7c2a-4b2c-9ce2-2b6ad1399c3a
+
+	measure 'Total Freight' = CALCULATE(SUM(orders[freight_value]), orders[revenue_counted] = 1)
+		formatString: R$ #,0
+		displayFolder: Sales
+		lineageTag: d1e34bf3-d2fd-4011-be38-92164f68eda5
+
+	measure 'Total Orders' = [Orders]
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: 88145322-790d-4134-8889-9f6100ae06a9
+
+	measure 'Total Items Sold' = CALCULATE(SUM(orders[n_items]), orders[revenue_counted] = 1)
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: ddaa2223-6e70-40d4-a7ff-09ca5bce7582
+
+	measure AOV = [Avg Order Value]
+		formatString: R$ #,0.00
+		displayFolder: Sales
+		lineageTag: 4a716bea-83d1-4be0-9fbe-efc4cc766150
+
+	measure 'Repeat Customer Rate %' = VAR cust = CALCULATETABLE(VALUES(orders[customer_unique_id]), orders[revenue_counted] = 1) VAR repeaters = COUNTROWS(FILTER(cust, CALCULATE(COUNTROWS(orders), orders[revenue_counted] = 1) > 1)) RETURN DIVIDE(repeaters, COUNTROWS(cust), 0)
+		formatString: 0.0%
+		displayFolder: Sales
+		lineageTag: 261b0470-7b49-42f9-8b28-b8b7f5d41c67
+
+	measure 'Forecast GMV P50' = CALCULATE(SUM(sales_forecast_chart[forecast_p50]), sales_forecast_chart[level] = "total", sales_forecast_chart[metric] = "Revenue")
+		formatString: R$ #,0
+		displayFolder: Forecast
+		lineageTag: 79ff5e4f-dd51-40c0-9451-799acdc174e3
+
+	measure 'Forecast GMV P10' = CALCULATE(SUM(sales_forecast_chart[forecast_p10]), sales_forecast_chart[level] = "total", sales_forecast_chart[metric] = "Revenue")
+		formatString: R$ #,0
+		displayFolder: Forecast
+		lineageTag: fa999bac-9acd-4171-aba5-eb49e2d0527e
+
+	measure 'Forecast GMV P90' = CALCULATE(SUM(sales_forecast_chart[forecast_p90]), sales_forecast_chart[level] = "total", sales_forecast_chart[metric] = "Revenue")
+		formatString: R$ #,0
+		displayFolder: Forecast
+		lineageTag: 070cba21-eb2f-44e3-a640-ddd7379a86f8
+
+	measure 'Actual GMV' = CALCULATE(SUM(sales_forecast_chart[actual]), sales_forecast_chart[level] = "total", sales_forecast_chart[metric] = "Revenue")
+		formatString: R$ #,0
+		displayFolder: Forecast
+		lineageTag: ee8ca44f-ad50-46d0-8420-5dd0f623c5d4
+
+	measure 'Late Orders' = CALCULATE(COUNTROWS(orders), orders[delivered] = 1, orders[is_late] = 1)
+		formatString: #,0
+		displayFolder: Delivery
+		lineageTag: e5b6f090-3dbb-4edf-922e-c63416bad024
+
+	measure 'Avg Promised Days' = CALCULATE(AVERAGE(orders[promised_days]), orders[delivered] = 1)
+		formatString: 0.0
+		displayFolder: Delivery
+		lineageTag: e288a2fb-6d2a-4615-af30-dbe903fed236
+
+	measure 'Avg Delay Days (Late)' = CALCULATE(AVERAGE(orders[delay_days]), orders[delivered] = 1, orders[is_late] = 1)
+		formatString: 0.0
+		displayFolder: Delivery
+		lineageTag: e905894d-ce70-4f44-84f5-0d52ac3f3a8a
+
+	measure 'Avg Approval Hours' = AVERAGE(orders[approval_hours])
+		formatString: 0.0
+		displayFolder: Delivery
+		lineageTag: 3fb5fe94-282a-4103-97dd-bdcc567886bc
+
+	measure 'Avg Distance (km)' = CALCULATE(AVERAGE(orders[distance_km]), orders[delivered] = 1)
+		formatString: #,0
+		displayFolder: Delivery
+		lineageTag: 80acd067-6fb5-436f-b62f-434c2ccd2474
+
+	measure 'At-Risk Orders' = CALCULATE(COUNTROWS(orders), orders[at_risk] = 1)
+		formatString: #,0
+		displayFolder: Delay Model
+		lineageTag: bf269a74-128d-44be-9dff-e557940bc1be
+
+	measure 'High-Risk Orders (P90)' = CALCULATE(COUNTROWS(orders), orders[at_risk_p90] = 1)
+		formatString: #,0
+		displayFolder: Delay Model
+		lineageTag: 4200575e-8c08-4ad8-a0ac-99ebfc53959d
+
+	measure 'At-Risk %' = DIVIDE([At-Risk Orders], CALCULATE(COUNTROWS(orders), NOT ISBLANK(orders[at_risk])))
+		formatString: 0.0%
+		displayFolder: Delay Model
+		lineageTag: 1ba28363-a8f8-4be8-b902-e71a4bc1bf8b
+
+	measure 'Avg Predicted Delay Days' = AVERAGE(orders[delay_days_pred])
+		formatString: 0.0
+		displayFolder: Delay Model
+		lineageTag: 7666d7a2-f1c4-432f-9c5f-01e0217e9945
+
+	measure 'At-Risk Open Orders' = CALCULATE(COUNTROWS(orders), orders[at_risk] = 1, orders[delivered] = 0)
+		formatString: #,0
+		displayFolder: Delay Model
+		lineageTag: 3db36182-6c13-4771-9342-ab94df7894bc
+
+	measure 'Revenue (K)' = DIVIDE([Total Revenue], 1000)
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: 8abb1ab7-9fe3-416c-9779-2a8a63824fa6
+
+	column Value
+		dataType: string
+		isHidden
+		lineageTag: 7012c98f-8aa5-47e3-80d9-e02dd476e030
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW("Value", "x")
+

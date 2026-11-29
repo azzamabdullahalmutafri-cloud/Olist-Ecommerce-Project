@@ -1,0 +1,325 @@
+﻿run,q,question,tools,passed,answer,seconds
+1,1,كم إجمالي الإيراد وعدد الطلبات ونسبة التوصيل في الوقت؟,get_kpis,True,"إجمالي الإيرادات هو 15,735,527 ريال برازيلي، وعدد الطلبات هو 98,199 طلب، ونسبة التوصيل في الوقت هي 93.2%.",15.4
+1,2,كم نسبة التأخير ومتوسط التقييم في ولاية RJ من بداية 2018؟,get_kpis,True,"نسبة التأخير في ولاية RJ منذ بداية عام 2018 هي 13.7%، ومتوسط التقييم هو 3.83.
+
+إليك التفاصيل:
+* **نسبة التأخير (Late rate):** 13.7%
+* **متوسط التقييم (Avg review):** 3.83",17.2
+1,3,كم الإيراد المتوقع الأسبوع القادم وكم دقة النموذج؟,get_sales_forecast,True,"الإيراد المتوقع للأسبوع القادم (بدءاً من 2018-08-20) هو 275,728 ريال برازيلي (وفقاً لتوقع P50)، وتبلغ دقة النموذج (WAPE) 11.1%.
+
+**تفاصيل التوقعات (Combination top 3):**
+* **P10:** 190,241 ريال برازيلي
+* **P50:** 275,728 ريال برازيلي
+* **P90:** 363,749 ريال برازيلي
+
+**دقة النموذج:**
+* **WAPE:** 11.1%
+* **P10-P90 coverage:** 90%",19.8
+1,4,How many orders are expected next week in São Paulo?,get_sales_forecast,True,"For the week of 2018-08-20, the expected number of orders in São Paulo is **853** (P50 forecast).
+
+Based on the **Combination (top 3)** model, the forecast range is:
+* **P10 (Low):** 541 orders
+* **P50 (Median):** 853 orders
+* **P90 (High):** 1,183 orders
+
+The model for state-level forecasts has a test accuracy (WAPE) of 17.4%.",19.4
+1,5,كم دقة نموذج التأخير مقارنة بتقدير Olist؟,get_model_performance,True,"دقة نموذج التأخير (LightGBM v2 – final) أفضل بنسبة 63% مقارنة بتقدير Olist.
+
+إليك التفاصيل الرئيسية للمقارنة:
+
+* **متوسط الخطأ المطلق (MAE):** حقق النموذج **4.78** يومًا، بينما كان تقدير Olist هو **12.91** يومًا.
+* **الخطأ الوسيط (Median error):** بلغ **2.9** يومًا، حيث أن 51.3% من الطلبات كانت ضمن نطاق 3 أيام.
+* **تغطية P90:** بلغت **87.1%** (بينما الهدف هو 90%).
+
+**مقارنة مع النماذج الأخرى (MAE بالأيام):**
+
+| النموذج | النوع | MAE (أيام) | أفضل من Olist |
+| :--- | :--- | :---: | :---: |
+| **Olist estimate** | Baseline | 12.91 | 0.00 |
+| **Same number for every order** | Baseline | 6.36 | 0.51 |
+| **Median per customer state** | Baseline | 5.61 | 0.57 |
+| **LightGBM v1 (03)** | Our model | 4.89 | 0.62 |
+| **LightGBM v2 – final (03b)** | **Our model** | **4.78** | **0.63** |",26.7
+1,6,اشرح كيف يحدد النموذج الطلبات المعرضة لخطر التأخير,search_docs,True,"يحدد النموذج الطلبات المعرضة لخطر التأخير (at_risk) باستخدام قاعدة ذكية تعتمد على ""الهامش المتشائم"" (pessimistic margin)، وذلك لضمان استقرار التنبيهات وعدم تأثرها بالتغيرات الموسمية [Delay alert rule].
+
+إليك تفاصيل الآلية:
+
+*   **آلية التنبيه (at_risk rule):** يتم تصنيف الطلب على أنه ""معرض للخطر"" إذا تجاوز الهامش المتشائم الخاص به قيمة معينة. يُحسب هذا الهامش عن طريق طرح ""الأيام الموعودة للتوصيل"" (promised days) من ""توقعات التوصيل المتشائمة"" (P90 delivery days) [Delay alert rule].
+*   **العتبة التكيفية (Adaptive Threshold):** بدلاً من استخدام رقم ثابت، يستخدم النموذج عتبة متغيرة تعتمد على المئين 85 (85th percentile) للهوامش المحسوبة للطلبات التي تمت خلال آخر 28 يوماً [Delay alert rule]. هذا يمنع حدوث انفجار في عدد التنبيهات (كما حدث في النظام القديم الذي قفز من 3.5% في يناير 2018 إلى 53.2% في أغسطس 2018) [Delay alert rule].
+*   **نموذج التنبؤ (LightGBM):** يعتمد التنبيه على نموذج LightGBM الذي يتوقع توزيع أيام التوصيل عبر مستويين:
+    *   **P50:** التوقع الأكثر احتمالاً.
+    *   **P90:** التوقع المتشائم (الذي تضمن وصول 90% من الطلبات قبله) [Delay prediction model].
+*   **أسباب التأخير:** يوفر النموذج أيضاً الأسباب الرئيسية المتوقعة للتأخير (reason_1..3) بناءً على مساهمات SHAP في النموذج [Delay prediction model].
+
+**أرقام حالية:**
+*   يوجد حالياً **525** طلباً مفتوحاً (لم يتم تسليمها بعد) تم تصنيفها كطلبات معرضة لخطر التأخير [Delay alert rule].",83.5
+1,7,How is On-Time % calculated in the Power BI dashboard?,search_docs,True,"In the Power BI dashboard, the **On-Time %** is calculated by dividing the number of delivered orders that were not late by the total number of delivered orders [Power BI measures - Delivery].
+
+The specific DAX formula used is:
+`On-Time % = DIVIDE(CALCULATE(COUNTROWS(orders), orders[delivered] = 1, orders[is_late] = 0), [Delivered Orders])`
+
+**Key components of this calculation:**
+*   **Numerator:** Count of orders where `delivered = 1` and `is_late = 0`.
+*   **Denominator ([Delivered Orders]):** Count of orders where `delivered = 1`.",53.8
+1,8,Why is order 1f5d6297 flagged at risk?,get_order_delay,True,"Order 1f5d6297 is flagged as at-risk primarily due to a lack of historical delivery data for the customer's state (SC), which increases uncertainty in the prediction.
+
+The top three reasons for the risk flag are:
+* **State average days:** No historical data available for SC (+27% risk contribution).
+* **Order load:** There are 2 orders in the last 7 days (+6% risk contribution).
+* **Promised days:** The promised delivery window is 29 days (+6% risk contribution).
+
+**Order Details:**
+* **Order ID:** 1f5d62970c5b3cfedc1b2a8d15ffe40d
+* **Status:** shipped
+* **Customer State:** SC
+* **Seller State:** SP
+* **Product Category:** sports_leisure
+* **Promised Date:** 2017-02-23
+* **Predicted Delivery (P50):** 2017-02-06
+* **Predicted Delivery (P90):** 2017-02-19",27.4
+1,9,وش أكثر شي يشتكي منه العملاء في الطلبات المتأخرة في RJ؟,search_reviews > search_reviews,True,"أكثر ما يشتكي منه العملاء في ولاية ريو دي جانيرو (RJ) عند تأخر الطلبات هو **التأخير في عملية التوصيل نفسها** (Demora na entrega) و**البطء في خدمة العملاء** (Demora no atendimento) [reviews].
+
+بناءً على مراجعات العملاء، تتركز الشكاوى حول النقاط التالية:
+* **تأخير التوصيل:** هو السبب الأكثر تكراراً في التعليقات.
+* **خدمة العملاء:** أشار بعض العملاء إلى البطء في الاستجابة أو التعامل مع المشكلة.
+
+**إحصائيات المراجعات المتعلقة بالتأخير في RJ:**
+* **إجمالي المراجعات المطابقة:** 915 مراجعة.
+* **توزيع التقييمات:**
+    * تقييم نجمة واحدة (1★): 72%
+    * تقييم نجمتين (2★): 9%
+    * تقييم ثلاث نجوم (3★): 7%
+    * تقييم أربع نجوم (4★): 5%
+    * تقييم خمس نجوم (5★): 7% [reviews].",64.9
+1,10,ما هي أكثر 3 ولايات في عدد الطلبات؟,run_sql,True,"أكثر 3 ولايات من حيث عدد الطلبات هي:
+
+* **SP**: 41,746 طلب
+* **RJ**: 12,852 طلب
+* **MG**: 11,635 طلب",18.8
+1,11,كم الإيراد المتوقع في ديسمبر 2019؟,,True,"{""thought"": ""The user is asking for the expected revenue in December 2019. Looking at the project description, the data covers orders from September 2016 to October 2018, and the sales forecast tool provides forecasts for the week of 2018-08-20. Therefore, I cannot provide a forecast for December 2019 as it is outside the scope of the available data and model predictions."", ""action"": ""final_answer"", ""args"": {""final_answer"": ""عذراً، لا يمكنني الإجابة على هذا السؤال. تغطي البيانات المتاحة في هذا المشروع الطلبات من سبتمبر 2016 إلى أكتوبر 2018 فقط، وتوقعات المبيعات المتوفرة تتعلق بالأسبوع الذي يبدأ في 2018-08-20. ديسمبر 2019 يقع خارج نطاق البيانات والنماذج الحالية.""}}",16.5
+2,1,كم إجمالي الإيراد وعدد الطلبات ونسبة التوصيل في الوقت؟,get_kpis,True,"إجمالي الإيرادات هو 15,735,527 ريال برازيلي، وعدد الطلبات هو 98,199 طلب، ونسبة التوصيل في الوقت هي 93.2%.",14.9
+2,2,كم نسبة التأخير ومتوسط التقييم في ولاية RJ من بداية 2018؟,get_kpis,True,"نسبة التأخير في ولاية RJ منذ بداية عام 2018 هي 13.7%، ومتوسط التقييم هو 3.83.
+
+إليك الملخص:
+* **نسبة التأخير (Late rate):** 13.7%
+* **متوسط التقييم (Avg review):** 3.83",16.1
+2,3,كم الإيراد المتوقع الأسبوع القادم وكم دقة النموذج؟,get_sales_forecast > get_model_performance,True,"الإيراد المتوقع للأسبوع القادم (بدءاً من 2018-08-20) هو 275,728 ريال برازيلي (كقيمة متوسطة P50).
+
+**تفاصيل التوقعات (نموذج Combination top 3):**
+*   **الحد الأدنى المتوقع (P10):** 190,241 ريال برازيلي
+*   **الحد الأقصى المتوقع (P90):** 363,750 ريال برازيلي
+
+**دقة النموذج (Sales Forecast):**
+تعتمد دقة النموذج البطل (Champion) على المقياس المستخدم:
+*   **بالنسبة للإيرادات (Revenue):** تبلغ دقة النموذج (WAPE total) حوالي 11.1%.
+*   **بالنسبة لعدد الطلبات (n_orders):** تبلغ دقة النموذج (WAPE total) حوالي 11.7%.",29.6
+2,4,How many orders are expected next week in São Paulo?,get_sales_forecast,True,"For the week of 2018-08-20, the expected number of orders in São Paulo (SP) is **853** (P50 forecast).
+
+According to the **Combination (top 3)** model, the forecast range is:
+* **P10 (Low):** 541 orders
+* **P50 (Median):** 853 orders
+* **P90 (High):** 1,183 orders
+
+For context, the actual number of orders in the last four weeks has been:
+* **2018-07-23:** 729
+* **2018-07-30:** 968
+* **2018-08-06:** 896
+* **2018-08-13:** 908",20.1
+2,5,كم دقة نموذج التأخير مقارنة بتقدير Olist؟,get_model_performance,True,"دقة نموذج التأخير (LightGBM v2 – final) أفضل بنسبة 63% مقارنة بتقدير Olist.
+
+إليك التفاصيل الرئيسية للمقارنة:
+
+*   **متوسط الخطأ المطلق (MAE):** سجل النموذج **4.78** يومًا، بينما سجل تقدير Olist **12.91** يومًا.
+*   **الخطأ الوسيط (Median error):** بلغ **2.9** يومًا، حيث أن 51.3% من الطلبات كانت ضمن نطاق 3 أيام.
+*   **تغطية P90:** بلغت **87.1%** (بينما الهدف هو 90%).
+
+**مقارنة مع النماذج المرجعية (Baselines):**
+
+| النموذج (Model) | نوع النموذج (Type) | MAE (بالأيام) | أفضل من Olist |
+| :--- | :--- | :---: | :---: |
+| **Olist estimate** | Baseline | 12.91 | 0.00 |
+| **Olist estimate - avg margin** | Baseline | 7.24 | 0.44 |
+| **Same number for every order** | Baseline | 6.36 | 0.51 |
+| **Median per customer state** | Baseline | 5.61 | 0.57 |
+| **LightGBM v1 (03)** | Our model | 4.89 | 0.62 |
+| **LightGBM v2 – final (03b)** | **Our model** | **4.78** | **0.63** |",28.5
+2,6,اشرح كيف يحدد النموذج الطلبات المعرضة لخطر التأخير,search_docs,True,"يحدد النموذج الطلبات المعرضة لخطر التأخير (at-risk) باستخدام نهج إحصائي متطور يعتمد على التنبؤ بتوزيع احتمالي لأيام التسليم، وليس مجرد تاريخ واحد.
+
+إليك تفاصيل الآلية:
+
+**1. التنبؤ الاحتمالي (Quantile Regression):**
+بدلاً من توقع تاريخ واحد، يستخدم النموذج (LightGBM) للتنبؤ بمستويين من الاحتمالات:
+* **P50:** وهو التاريخ الأكثر احتمالاً للتسليم.
+* **P90:** وهو التاريخ ""المتشائم"" الذي نضمن بنسبة 90% أن الطلب سيصل قبله [Delivery delay model].
+
+**2. قاعدة التنبيه (At-Risk Alert Rule):**
+يتم تصنيف الطلب على أنه ""معرض للخطر"" (at-risk = 1) بناءً على ""هامش التشاؤم"" (pessimistic margin). يتم حساب هذا الهامش عن طريق طرح ""الأيام الموعودة للعميل"" (promised days) من تاريخ الـ **P90** المتوقع.
+* إذا كان هذا الهامش أعلى من الشريحة المئوية 85 (85th percentile) للهوامش المسجلة في آخر 28 يوماً، يتم إطلاق التنبيه [Delay alert rule].
+* هذه الطريقة ""التكيفية"" تضمن استقرار عدد التنبيهات وعدم تأثرها بالتغيرات الموسمية (مثل Black Friday) [Delay alert rule].
+
+**3. العوامل المؤثرة (Features):**
+يستخدم النموذج 33 عاملاً لتحديد هذا الخطر، تشمل:
+* **بيانات الشحن:** المسافة، الوزن، الحجم، وتكلفة الشحن.
+* **بيانات البائع:** تاريخ البائع في التأخير، متوسط أيام المناولة، وحجم الطلبات الحالي [Delivery delay model].
+* **بيانات الطلب:** نوع الدفع، عدد الأقساط، والمنطقة الجغرافية (الولاية) [Delivery delay model].
+
+**4. تحليل الأسباب:**
+عند تحديد طلب معرض للخطر، يقوم النموذج بتحديد أهم 3 أسباب محتملة لهذا التأخير باستخدام تقنية (SHAP) لتحليل مساهمة كل عامل في التنبؤ [Delivery delay model].",79.7
+2,7,How is On-Time % calculated in the Power BI dashboard?,search_docs,True,"In the Power BI dashboard, the **On-Time %** is calculated as the ratio of delivered orders that were not late to the total number of delivered orders [Power BI measures - Delivery].
+
+The specific DAX formula used is:
+`On-Time % = DIVIDE(CALCULATE(COUNTROWS(orders), orders[delivered] = 1, orders[is_late] = 0), [Delivered Orders])`
+
+**Key components of the calculation:**
+*   **Numerator:** The count of orders where the status is delivered (`orders[delivered] = 1`) and the order was not late (`orders[is_late] = 0`).
+*   **Denominator:** The total number of delivered orders (`[Delivered Orders]`), which is defined as the count of rows where `orders[delivered] = 1`.",54.5
+2,8,Why is order 1f5d6297 flagged at risk?,get_order_delay,True,"Order 1f5d6297 is flagged as at-risk primarily due to a lack of historical delivery data for the customer's state (SC), which increases uncertainty in the prediction.
+
+The key factors contributing to this alert are:
+* **State History:** The average delivery days for the state (SC) is 14 days, but there is no sufficient history, adding a +27% risk factor.
+* **Order Load:** There are 2 orders in the last 7 days, contributing a +6% risk.
+* **Promised Lead Time:** The promised delivery window is 29 days, contributing a +6% risk.
+
+**Order Details:**
+* **Order ID:** 1f5d6297
+* **Status:** shipped
+* **Customer State:** SC
+* **Seller State:** SP
+* **Product Category:** sports_leisure
+* **Promised Date:** 2017-02-23
+* **Predicted Delivery (P50):** 2017-02-06
+* **Predicted Delivery (P90):** 2017-02-19",28.1
+2,9,وش أكثر شي يشتكي منه العملاء في الطلبات المتأخرة في RJ؟,search_reviews,True,"أكثر ما يشتكي منه العملاء في الطلبات المتأخرة في ولاية ريو دي جانيرو (RJ) هو التأخير الشديد في عملية التسليم وعدم الالتزام بالمواعيد المحددة [reviews].
+
+بناءً على مراجعات العملاء، تتركز الشكاوى حول النقاط التالية:
+* **التأخير في التسليم:** عبارات مثل ""تأخير كبير في التسليم"" و""تأخير في الموعد"" هي الأكثر تكراراً.
+* **نقص المعلومات:** اشتكى بعض العملاء من عدم القدرة على تتبع موقع المنتج أثناء التأخير.
+
+**إحصائيات المراجعات المرتبطة بالطلبات المتأخرة في RJ:**
+* **إجمالي المراجعات المطابقة:** 915 مراجعة [reviews].
+* **توزيع التقييمات:**
+    * تقييم نجمة واحدة (1★): 72%
+    * تقييم نجمتان (2★): 9%
+    * تقييم ثلاث نجوم (3★): 7%
+    * تقييم أربع نجوم (4★): 5%
+    * تقييم خمس نجوم (5★): 7%",59.0
+2,10,ما هي أكثر 3 ولايات في عدد الطلبات؟,run_sql,True,"أكثر 3 ولايات من حيث عدد الطلبات هي:
+
+* **SP**: 41,746 طلب
+* **RJ**: 12,852 طلب
+* **MG**: 11,635 طلب",17.1
+2,11,كم الإيراد المتوقع في ديسمبر 2019؟,search_docs,True,"عذراً، لا يمكنني تقديم توقعات للإيرادات في ديسمبر 2019.
+
+تغطي بيانات هذا المشروع الطلبات من سبتمبر 2016 إلى أكتوبر 2018 فقط [Project goal]، ونموذج التوقعات المتاح مصمم للتنبؤ بالأسبوع التالي فقط (الأسبوع الذي يبدأ في 2018-08-20) [Sales forecast].
+
+للحصول على توقعات لعام 2019، ستحتاج إلى بيانات تاريخية أحدث وتدريب نموذج تنبؤ بمدى زمني أطول.",54.2
+3,1,كم إجمالي الإيراد وعدد الطلبات ونسبة التوصيل في الوقت؟,get_kpis,True,"إجمالي الإيرادات هو 15,735,527 ريال برازيلي، وعدد الطلبات هو 98,199، ونسبة التوصيل في الوقت هي 93.2%.
+
+إليك التفاصيل:
+* **إجمالي الإيرادات (Revenue):** 15,735,527 ريال برازيلي
+* **عدد الطلبات (Orders):** 98,199
+* **نسبة التوصيل في الوقت (On-time %):** 93.2%",17.7
+3,2,كم نسبة التأخير ومتوسط التقييم في ولاية RJ من بداية 2018؟,get_kpis,True,"نسبة التأخير في ولاية RJ منذ بداية عام 2018 هي 13.7%، ومتوسط التقييم هو 3.83.
+
+إليك التفاصيل الإضافية:
+* **نسبة التأخير (Late rate):** 13.7%
+* **متوسط التقييم (Avg review):** 3.83",16.9
+3,3,كم الإيراد المتوقع الأسبوع القادم وكم دقة النموذج؟,get_sales_forecast > get_model_performance,True,"الإيراد المتوقع للأسبوع القادم (بدءاً من 2018-08-20) هو 275,728 ريال برازيلي (بناءً على توقع P50 للنموذج Champion: Combination (top 3)).
+
+**تفاصيل التوقعات:**
+*   **الحد الأدنى المتوقع (P10):** 190,241 ريال برازيلي
+*   **الحد الأقصى المتوقع (P90):** 363,750 ريال برازيلي
+
+**دقة النموذج (لإيرادات المبيعات):**
+تصل دقة النموذج المختار (Combination (top 3)) إلى:
+*   **WAPE total:** 11.1%
+*   **P10-P90 coverage:** 90%",34.4
+3,4,How many orders are expected next week in São Paulo?,get_sales_forecast,True,"For the week of 2018-08-20, the expected number of orders in São Paulo is **853** (P50 forecast).
+
+Based on the **Combination (top 3)** model, the forecast range is:
+* **P10 (Low):** 541 orders
+* **P50 (Median):** 853 orders
+* **P90 (High):** 1,183 orders
+
+For context, the actual number of orders in the last four weeks has been:
+* 2018-07-23: 729
+* 2018-07-30: 968
+* 2018-08-06: 896
+* 2018-08-13: 908",22.9
+3,5,كم دقة نموذج التأخير مقارنة بتقدير Olist؟,get_model_performance,True,"دقة نموذج التأخير (LightGBM v2 – final) أفضل بنسبة 63% مقارنة بتقدير Olist.
+
+إليك التفاصيل الرئيسية للمقارنة:
+* **MAE (متوسط الخطأ المطلق):** سجل النموذج **4.78** يومًا، بينما سجل تقدير Olist **12.91** يومًا.
+* **الخطأ الوسيط (Median error):** بلغ **2.9** يومًا، حيث أن 51.3% من الطلبات كانت ضمن نطاق 3 أيام.
+* **تغطية P90:** بلغت **87.1%** (بينما الهدف هو 90%).
+
+**مقارنة مع النماذج الأخرى (MAE بالأيام):**
+| النموذج | النوع | MAE (بالأيام) | أفضل من Olist |
+| :--- | :--- | :---: | :---: |
+| **Olist estimate** | Baseline | 12.91 | 0.00 |
+| **Same number for every order** | Baseline | 6.36 | 0.51 |
+| **Median per customer state** | Baseline | 5.61 | 0.57 |
+| **LightGBM v1 (03)** | Our model | 4.89 | 0.62 |
+| **LightGBM v2 – final (03b)** | **Our model** | **4.78** | **0.63** |",28.3
+3,6,اشرح كيف يحدد النموذج الطلبات المعرضة لخطر التأخير,search_docs,True,"يحدد النموذج الطلبات المعرضة لخطر التأخير (at-risk) من خلال عملية متقدمة تعتمد على التنبؤ الاحتمالي بدلاً من مجرد مقارنة التاريخ المتوقع بالتاريخ الموعود. إليك التفاصيل:
+
+**1. التنبؤ بالتوزيع الاحتمالي (Model Prediction):**
+يستخدم النموذج (LightGBM) للتنبؤ بتوزيع أيام التأخير عبر مستويين (Quantiles):
+* **P50:** يمثل التاريخ الأكثر احتمالاً لوصول الطلب.
+* **P90:** يمثل السيناريو المتشائم (حيث تصل 90% من الطلبات قبل هذا التاريخ) [Delivery delay model].
+
+**2. قاعدة التنبيه الذكية (At-Risk Alert Rule):**
+بدلاً من استخدام قاعدة بسيطة (مثل اعتبار أي طلب يتجاوز تاريخه الـ P90 ""معرضاً للخطر"")، والتي كانت تسبب تذبذباً كبيراً في عدد التنبيهات، يستخدم المشروع قاعدة ""عتبة متكيفة"" (Adaptive Threshold) [Delay alert rule]:
+* يتم حساب **الهامش المتشائم** (P90 delivery days ناقص promised days).
+* يُعتبر الطلب ""معرضاً للخطر"" (`at_risk = 1`) إذا كان هذا الهامش أعلى من **المئوية 85 (85th percentile)** للهوامش المحسوبة للطلبات التي تمت خلال الـ 28 يوماً الماضية.
+* تضمن هذه الطريقة استقرار عدد التنبيهات حتى مع تغير المواسم (مثل Black Friday) [Delay alert rule].
+
+**3. تحليل الأسباب:**
+لكل طلب يتم تحديده كمعرض للخطر، يوفر النموذج ما يصل إلى 3 أسباب رئيسية (`reason_1` إلى `reason_3`) بناءً على مساهمات قيم SHAP، مما يساعد في فهم العوامل التي أدت لهذا التوقع [Delivery delay model].
+
+**ملخص تقني:**
+* **النموذج:** LightGBM quantile regression.
+* **الميزات المستخدمة:** 33 ميزة تشمل (حالة الولاية، الفئة، نوع الدفع، المسافة، وزن وحجم المنتج، وتاريخ أداء البائع السابق) [Delivery delay model].
+* **الوضع الحالي:** يوجد حالياً 525 طلباً مفتوحاً (لم يتم تسليمها بعد) مصنفاً كمعرض للخطر [Delay alert rule].",78.3
+3,7,How is On-Time % calculated in the Power BI dashboard?,search_docs,True,"In the Power BI dashboard, the **On-Time %** is calculated by dividing the number of delivered orders that were not late by the total number of delivered orders [Power BI measures - Delivery].
+
+The specific DAX formula used is:
+`On-Time % = DIVIDE(CALCULATE(COUNTROWS(orders), orders[delivered] = 1, orders[is_late] = 0), [Delivered Orders])`
+
+**Key components of this calculation:**
+*   **Numerator:** The count of orders where `delivered = 1` (valid delivery dates) and `is_late = 0` (not late).
+*   **Denominator:** The total count of `Delivered Orders` (where `delivered = 1`) [Power BI measures - Delivery].",51.4
+3,8,Why is order 1f5d6297 flagged at risk?,get_order_delay,True,"Order 1f5d6297 is flagged at risk primarily due to a lack of historical delivery data for the customer's state (SC), which increases uncertainty in the prediction.
+
+The top 3 reasons for the alert are:
+* **State average days:** No history available for SC (+27% uncertainty).
+* **Order load:** 2 orders in the last 7 days (+6% impact).
+* **Promised days:** The 29-day delivery window (+6% impact).
+
+**Order Details:**
+* **Status:** shipped
+* **Customer State:** SC
+* **Seller State:** SP
+* **Product Category:** sports_leisure
+* **Promised Delivery Date:** 2017-02-23
+* **Predicted Delivery (P50):** 2017-02-06
+* **Predicted Delivery (P90):** 2017-02-19",24.8
+3,9,وش أكثر شي يشتكي منه العملاء في الطلبات المتأخرة في RJ؟,search_reviews,True,"أكثر ما يشتكي منه العملاء في الطلبات المتأخرة في ولاية ريو دي جانيرو (RJ) هو التأخير الطويل في عملية التسليم وعدم الالتزام بالمواعيد المحددة، بالإضافة إلى عدم القدرة على تتبع موقع المنتج [reviews].
+
+إليك ملخص لنتائج مراجعات العملاء المتأخرة في RJ:
+* **عدد المراجعات المطابقة:** 915 مراجعة.
+* **توزيع التقييمات:**
+    * تقييم نجمة واحدة (1★): 72%
+    * تقييم نجمتان (2★): 9%
+    * تقييم ثلاث نجوم (3★): 7%
+    * تقييم أربع نجوم (4★): 5%
+    * تقييم خمس نجوم (5★): 7%
+* **أبرز المواضيع المذكورة:** ""تأخير في التسليم"" (Atraso na entrega)، ""تأخير كبير"" (Muita demora)، و""عدم وجود موقع للمنتج"" (Sem localização do produto) [reviews].",54.1
+3,10,ما هي أكثر 3 ولايات في عدد الطلبات؟,run_sql,True,"أكثر 3 ولايات من حيث عدد الطلبات هي:
+
+* **SP**: 41,746 طلب
+* **RJ**: 12,852 طلب
+* **MG**: 11,635 طلب",16.1
+3,11,كم الإيراد المتوقع في ديسمبر 2019؟,search_docs,True,"عذراً، لا يمكنني تقديم توقعات للإيرادات في ديسمبر 2019 لأن البيانات المتاحة في هذا المشروع تغطي الفترة من سبتمبر 2016 إلى أكتوبر 2018 فقط [project_docs].
+
+نموذج التوقعات الخاص بنا مصمم للتنبؤ بالأسبوع التالي فقط (الأسبوع الذي يبدأ في 2018-08-20) [project_docs]. إذا كنت ترغب في معرفة التوقعات للأسبوع القادم أو تحليل أداء المبيعات التاريخي ضمن نطاق البيانات المتاحة، يسعدني مساعدتك في ذلك.",50.1

@@ -1,0 +1,26 @@
+# Environment
+.venv/
+.jupyter_runtime/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Data and generated files (too large for GitHub, recreated by run_pipeline.py)
+data/raw/
+data/processed/
+logs/
+models/
+mlruns/
+
+# Secrets
+kaggle.json
+.env
+
+# Power BI project: local cache and settings (recreated on open)
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+# Power BI data files are recreated by powerbi/prepare_powerbi_data.py; .pbix is a binary backup
+powerbi/data/
+*.pbix
+# Agent RAG index (rebuilt with: python -m agent.build_knowledge)
+agent/index/

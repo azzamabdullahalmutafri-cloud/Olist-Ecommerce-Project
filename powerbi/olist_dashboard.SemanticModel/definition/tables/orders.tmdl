@@ -1,0 +1,403 @@
+table orders
+	lineageTag: bde9234f-02db-471b-aa51-831bfc81174e
+
+	column order_id
+		dataType: string
+		lineageTag: 16c4de28-786c-4662-91ae-036f411cb325
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column purchase_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 1a8e81ab-2155-4737-855d-db904f9bba96
+		summarizeBy: none
+		sourceColumn: purchase_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column order_status
+		dataType: string
+		lineageTag: 94ce7d6f-9364-49fc-ab0f-bd9d35086cf5
+		summarizeBy: none
+		sourceColumn: order_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_state
+		dataType: string
+		lineageTag: 03617fca-eebb-4a4f-8f74-45baa1635644
+		summarizeBy: none
+		sourceColumn: customer_state
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_state_name
+		dataType: string
+		lineageTag: 4d12b1c0-6441-46ea-9416-a55c1f94115e
+		summarizeBy: none
+		sourceColumn: customer_state_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_city
+		dataType: string
+		lineageTag: 67d2eb8d-7a3c-4366-8113-954fc98fa26e
+		summarizeBy: none
+		sourceColumn: customer_city
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_lat
+		dataType: double
+		lineageTag: fa871c20-821e-45f2-8d02-42d28fdc2d18
+		summarizeBy: sum
+		sourceColumn: customer_lat
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column customer_lng
+		dataType: double
+		lineageTag: a55f1230-ba18-4a9d-b8fe-fc33bf6c0b62
+		summarizeBy: sum
+		sourceColumn: customer_lng
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column seller_id
+		dataType: string
+		lineageTag: e7cbd12b-2c1e-425c-a8de-67056f53f895
+		summarizeBy: none
+		sourceColumn: seller_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column seller_state
+		dataType: string
+		lineageTag: 5bdc9d87-2114-49bc-baa9-0e0eaf9e55b8
+		summarizeBy: none
+		sourceColumn: seller_state
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_category
+		dataType: string
+		lineageTag: dc033677-b855-4608-a220-d9413bcc470d
+		summarizeBy: none
+		sourceColumn: product_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_type
+		dataType: string
+		lineageTag: 5bad9a57-83b4-465c-9922-32c6a382fe46
+		summarizeBy: none
+		sourceColumn: payment_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column n_items
+		dataType: int64
+		formatString: 0
+		lineageTag: 2c612f29-5f5e-40d8-9c02-c546059226dd
+		summarizeBy: sum
+		sourceColumn: n_items
+
+		annotation SummarizationSetBy = Automatic
+
+	column items_price
+		dataType: double
+		lineageTag: 72bd03b4-d727-4731-b8e8-82fc70c1e966
+		summarizeBy: sum
+		sourceColumn: items_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column freight_value
+		dataType: double
+		lineageTag: 9064891a-cce0-4143-9eea-76d5edb42520
+		summarizeBy: sum
+		sourceColumn: freight_value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column order_value
+		dataType: double
+		lineageTag: 78686fd7-865d-4589-a704-b1c414854020
+		summarizeBy: sum
+		sourceColumn: order_value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column revenue_counted
+		dataType: int64
+		formatString: 0
+		lineageTag: b9af0480-686d-4c6b-b2c5-05de7f340dea
+		summarizeBy: sum
+		sourceColumn: revenue_counted
+
+		annotation SummarizationSetBy = Automatic
+
+	column review_score
+		dataType: double
+		lineageTag: 7eea53ac-5496-42ce-a9df-9134a8386a5d
+		summarizeBy: sum
+		sourceColumn: review_score
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column promised_days
+		dataType: int64
+		formatString: 0
+		lineageTag: eae5f949-7853-4408-93b7-8902e6d28209
+		summarizeBy: sum
+		sourceColumn: promised_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column delivery_days
+		dataType: double
+		lineageTag: b0df4954-a59b-476d-a269-943dc5dfa392
+		summarizeBy: sum
+		sourceColumn: delivery_days
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column delay_days
+		dataType: double
+		lineageTag: dc272149-16b9-47bc-9af0-9867f1e6c08c
+		summarizeBy: sum
+		sourceColumn: delay_days
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_late
+		dataType: double
+		lineageTag: b2d20828-1523-4100-9d2e-e36a3b34bde9
+		summarizeBy: sum
+		sourceColumn: is_late
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column delivered
+		dataType: int64
+		formatString: 0
+		lineageTag: 840bc714-1898-43e5-b8d3-3201e96dee1e
+		summarizeBy: sum
+		sourceColumn: delivered
+
+		annotation SummarizationSetBy = Automatic
+
+	column distance_km
+		dataType: double
+		lineageTag: 07368dfd-922a-4e43-b92b-d1f9c0f28140
+		summarizeBy: sum
+		sourceColumn: distance_km
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column same_state
+		dataType: string
+		lineageTag: 06c0adc9-2c86-494a-bccd-2f19473f6bc3
+		summarizeBy: none
+		sourceColumn: same_state
+
+		annotation SummarizationSetBy = Automatic
+
+	column delay_bucket
+		dataType: string
+		lineageTag: c52d5599-4dde-40f9-9f5d-363d8d51839e
+		summarizeBy: none
+		sourceColumn: delay_bucket
+
+		annotation SummarizationSetBy = Automatic
+
+	column distance_bucket
+		dataType: string
+		lineageTag: cbefe77a-4b2b-46f2-a46f-7db8811cda8d
+		summarizeBy: none
+		sourceColumn: distance_bucket
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_unique_id
+		dataType: string
+		lineageTag: fec17e6f-b179-4541-be50-02e9de4999c2
+		summarizeBy: none
+		sourceColumn: customer_unique_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column purchase_hour
+		dataType: int64
+		formatString: 0
+		lineageTag: ac51a6f9-3892-4252-a526-230b93496a84
+		summarizeBy: sum
+		sourceColumn: purchase_hour
+
+		annotation SummarizationSetBy = Automatic
+
+	column purchase_weekday
+		dataType: string
+		lineageTag: a9ca8fb5-841d-47a6-9fe7-6202cf4ddad1
+		summarizeBy: none
+		sourceColumn: purchase_weekday
+
+		annotation SummarizationSetBy = Automatic
+
+	column approval_hours
+		dataType: double
+		lineageTag: fd41f82f-63c8-4bbc-9dc5-1e31237f5248
+		summarizeBy: sum
+		sourceColumn: approval_hours
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column payment_installments
+		dataType: double
+		formatString: 0
+		lineageTag: 4794556e-a63d-4aec-83f3-228652f43100
+		summarizeBy: sum
+		sourceColumn: payment_installments
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column customer_state_grp
+		dataType: string
+		lineageTag: b903fb3a-1933-4e72-a96c-c9e2b4f24ac8
+		summarizeBy: none
+		sourceColumn: customer_state_grp
+
+		annotation SummarizationSetBy = Automatic
+
+	column seller_state_grp
+		dataType: string
+		lineageTag: 463c6e43-d9d9-4cc7-b03e-413d261776c9
+		summarizeBy: none
+		sourceColumn: seller_state_grp
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_category_grp
+		dataType: string
+		lineageTag: 435137c8-7e3c-4e8c-8c18-40059fc28757
+		summarizeBy: none
+		sourceColumn: product_category_grp
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_type_grp
+		dataType: string
+		lineageTag: 065ea339-e679-4fbb-8daa-d73cb33fe551
+		summarizeBy: none
+		sourceColumn: payment_type_grp
+
+		annotation SummarizationSetBy = Automatic
+
+	column delivery_status
+		dataType: string
+		lineageTag: bef804c6-ded6-44ce-a174-cb559bf9b79e
+		summarizeBy: none
+		sourceColumn: delivery_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column route
+		dataType: string
+		lineageTag: 72c9b049-3102-4eb1-a5ac-49577244e3b4
+		summarizeBy: none
+		sourceColumn: route
+
+		annotation SummarizationSetBy = Automatic
+
+	column at_risk
+		dataType: double
+		lineageTag: 5d4ed516-0312-403b-84c8-1b9f9aaf874c
+		summarizeBy: sum
+		sourceColumn: at_risk
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column at_risk_p90
+		dataType: double
+		lineageTag: e8c8be5d-8037-480a-9681-290ae9a54702
+		summarizeBy: sum
+		sourceColumn: at_risk_p90
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column delay_days_pred
+		dataType: double
+		lineageTag: 92442a4b-a011-4594-832d-2feff88748e1
+		summarizeBy: sum
+		sourceColumn: delay_days_pred
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column main_reason
+		dataType: string
+		lineageTag: 2421e5d0-b8ff-4323-b827-af31f0f0ace1
+		summarizeBy: none
+		sourceColumn: main_reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column second_reason
+		dataType: string
+		lineageTag: 769f85fb-583b-443b-a7ff-747ceb06b037
+		summarizeBy: none
+		sourceColumn: second_reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column seller_code = LEFT(orders[seller_id], 8)
+		dataType: string
+		lineageTag: b5b4115d-4db2-48df-8b1a-a35c419ab27a
+		summarizeBy: none
+
+	partition orders = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "orders.parquet"))
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,100 @@
+table sales_model_comparison
+	lineageTag: 7b5470b9-825a-48d3-aeaa-f71eb29f166c
+
+	column model
+		dataType: string
+		lineageTag: a782964a-8ce2-4db6-b1bc-02938725cc1e
+		summarizeBy: none
+		sourceColumn: model
+
+		annotation SummarizationSetBy = Automatic
+
+	column WAPE_total
+		dataType: double
+		lineageTag: 039293d8-4f1e-41c3-bf3f-4f9f3fe54250
+		summarizeBy: sum
+		sourceColumn: WAPE_total
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column WAPE_state
+		dataType: double
+		lineageTag: 09a9db1b-fc39-487f-8dc6-7d659001de6e
+		summarizeBy: sum
+		sourceColumn: WAPE_state
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column WAPE_category
+		dataType: double
+		lineageTag: 52d8a047-d86e-4bdb-b87e-e9123c065318
+		summarizeBy: sum
+		sourceColumn: WAPE_category
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column WAPE_all_series
+		dataType: double
+		lineageTag: 9a5a9ef9-6b4b-40e9-a826-4e490e6f2e2d
+		summarizeBy: sum
+		sourceColumn: WAPE_all_series
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MASE
+		dataType: double
+		lineageTag: b474e464-98a8-4432-b1e9-2616d80564d7
+		summarizeBy: sum
+		sourceColumn: MASE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column P10_P90_coverage
+		dataType: double
+		lineageTag: 03ccdfad-54f4-4346-85a3-e39d80c0d602
+		summarizeBy: sum
+		sourceColumn: P10_P90_coverage
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column metric
+		dataType: string
+		lineageTag: 3c32fb90-89e2-4e4a-a112-5c4b994b9146
+		summarizeBy: none
+		sourceColumn: metric
+
+		annotation SummarizationSetBy = Automatic
+
+	column chosen
+		dataType: int64
+		formatString: 0
+		lineageTag: 521c087e-650b-4bb2-ba27-adc325348225
+		summarizeBy: sum
+		sourceColumn: chosen
+
+		annotation SummarizationSetBy = Automatic
+
+	partition sales_model_comparison = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "sales_model_comparison.parquet"))
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,145 @@
+createOrReplace
+
+	table _Measures
+
+		measure Revenue = CALCULATE(SUM(orders[order_value]), orders[revenue_counted] = 1)
+			formatString: R$ #,0
+			displayFolder: Overview
+
+		measure Orders = CALCULATE(COUNTROWS(orders), orders[revenue_counted] = 1)
+			formatString: #,0
+			displayFolder: Overview
+
+		measure 'Avg Order Value' = DIVIDE([Revenue], [Orders])
+			formatString: R$ #,0
+			displayFolder: Overview
+
+		measure 'Delivered Orders' = CALCULATE(COUNTROWS(orders), orders[delivered] = 1)
+			formatString: #,0
+			displayFolder: Delivery
+
+		measure 'On-Time %' = DIVIDE(CALCULATE(COUNTROWS(orders), orders[delivered] = 1, orders[is_late] = 0), [Delivered Orders])
+			formatString: 0.0%
+			displayFolder: Delivery
+
+		measure 'Late Rate' = DIVIDE(CALCULATE(COUNTROWS(orders), orders[delivered] = 1, orders[is_late] = 1), [Delivered Orders])
+			formatString: 0.0%
+			displayFolder: Delivery
+
+		measure 'Avg Review' = AVERAGE(orders[review_score])
+			formatString: 0.00
+			displayFolder: Overview
+
+		measure 'Avg Delay Days' = CALCULATE(AVERAGE(orders[delay_days]), orders[delivered] = 1)
+			formatString: 0.0
+			displayFolder: Delivery
+
+		measure 'Avg Delivery Days' = CALCULATE(AVERAGE(orders[delivery_days]), orders[delivered] = 1)
+			formatString: 0.0
+			displayFolder: Delivery
+
+		measure 'Freight Share' = DIVIDE([Total Freight], [Revenue])
+			formatString: 0.0%
+			displayFolder: Sales
+
+		measure 'Next Week Revenue' = CALCULATE(SUM(next_week_forecast[p50]), next_week_forecast[level] = "total", next_week_forecast[metric] = "Revenue")
+			formatString: R$ #,0
+			displayFolder: Forecast
+
+		measure 'Next Week Orders' = CALCULATE(SUM(next_week_forecast[p50]), next_week_forecast[level] = "total", next_week_forecast[metric] = "Orders")
+			formatString: #,0
+			displayFolder: Forecast
+
+		measure 'Next Week Range' = VAR lo = CALCULATE(SUM(next_week_forecast[p10]), next_week_forecast[level] = "total", next_week_forecast[metric] = "Revenue") VAR hi = CALCULATE(SUM(next_week_forecast[p90]), next_week_forecast[level] = "total", next_week_forecast[metric] = "Revenue") RETURN "P10-P90: R$ " & FORMAT(lo, "#,0") & " - " & FORMAT(hi, "#,0")
+			displayFolder: Forecast
+
+		measure 'Total Revenue' = CALCULATE(SUM(orders[items_price]), orders[revenue_counted] = 1)
+			formatString: R$ #,0
+			displayFolder: Sales
+
+		measure 'Total GMV' = [Revenue]
+			formatString: R$ #,0
+			displayFolder: Sales
+
+		measure 'Total Freight' = CALCULATE(SUM(orders[freight_value]), orders[revenue_counted] = 1)
+			formatString: R$ #,0
+			displayFolder: Sales
+
+		measure 'Total Orders' = [Orders]
+			formatString: #,0
+			displayFolder: Sales
+
+		measure 'Total Items Sold' = CALCULATE(SUM(orders[n_items]), orders[revenue_counted] = 1)
+			formatString: #,0
+			displayFolder: Sales
+
+		measure AOV = [Avg Order Value]
+			formatString: R$ #,0.00
+			displayFolder: Sales
+
+		measure 'Repeat Customer Rate %' = VAR cust = CALCULATETABLE(VALUES(orders[customer_unique_id]), orders[revenue_counted] = 1) VAR repeaters = COUNTROWS(FILTER(cust, CALCULATE(COUNTROWS(orders), orders[revenue_counted] = 1) > 1)) RETURN DIVIDE(repeaters, COUNTROWS(cust), 0)
+			formatString: 0.0%
+			displayFolder: Sales
+
+		measure 'Forecast GMV P50' = CALCULATE(SUM(sales_forecast_chart[forecast_p50]), sales_forecast_chart[level] = "total", sales_forecast_chart[metric] = "Revenue")
+			formatString: R$ #,0
+			displayFolder: Forecast
+
+		measure 'Forecast GMV P10' = CALCULATE(SUM(sales_forecast_chart[forecast_p10]), sales_forecast_chart[level] = "total", sales_forecast_chart[metric] = "Revenue")
+			formatString: R$ #,0
+			displayFolder: Forecast
+
+		measure 'Forecast GMV P90' = CALCULATE(SUM(sales_forecast_chart[forecast_p90]), sales_forecast_chart[level] = "total", sales_forecast_chart[metric] = "Revenue")
+			formatString: R$ #,0
+			displayFolder: Forecast
+
+		measure 'Actual GMV' = CALCULATE(SUM(sales_forecast_chart[actual]), sales_forecast_chart[level] = "total", sales_forecast_chart[metric] = "Revenue")
+			formatString: R$ #,0
+			displayFolder: Forecast
+
+		measure 'Late Orders' = CALCULATE(COUNTROWS(orders), orders[delivered] = 1, orders[is_late] = 1)
+			formatString: #,0
+			displayFolder: Delivery
+
+		measure 'Avg Promised Days' = CALCULATE(AVERAGE(orders[promised_days]), orders[delivered] = 1)
+			formatString: 0.0
+			displayFolder: Delivery
+
+		measure 'Avg Delay Days (Late)' = CALCULATE(AVERAGE(orders[delay_days]), orders[delivered] = 1, orders[is_late] = 1)
+			formatString: 0.0
+			displayFolder: Delivery
+
+		measure 'Avg Approval Hours' = AVERAGE(orders[approval_hours])
+			formatString: 0.0
+			displayFolder: Delivery
+
+		measure 'Avg Distance (km)' = CALCULATE(AVERAGE(orders[distance_km]), orders[delivered] = 1)
+			formatString: #,0
+			displayFolder: Delivery
+
+		measure 'At-Risk Orders' = CALCULATE(COUNTROWS(orders), orders[at_risk] = 1)
+			formatString: #,0
+			displayFolder: Delay Model
+
+		measure 'High-Risk Orders (P90)' = CALCULATE(COUNTROWS(orders), orders[at_risk_p90] = 1)
+			formatString: #,0
+			displayFolder: Delay Model
+
+		measure 'At-Risk %' = DIVIDE([At-Risk Orders], CALCULATE(COUNTROWS(orders), NOT ISBLANK(orders[at_risk])))
+			formatString: 0.0%
+			displayFolder: Delay Model
+
+		measure 'Avg Predicted Delay Days' = AVERAGE(orders[delay_days_pred])
+			formatString: 0.0
+			displayFolder: Delay Model
+
+		column Value
+			dataType: string
+			isHidden
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Value]
+
+		partition _Measures = calculated
+			mode: import
+			source = ROW("Value", "x")

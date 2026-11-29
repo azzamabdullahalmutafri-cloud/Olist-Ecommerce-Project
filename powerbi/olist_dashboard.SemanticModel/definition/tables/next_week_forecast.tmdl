@@ -1,0 +1,108 @@
+table next_week_forecast
+	lineageTag: 4fd58d52-ac32-41eb-99c6-835f3ca3872b
+
+	column week_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 827dd76b-3574-45c1-871e-b009ffee6279
+		summarizeBy: none
+		sourceColumn: week_start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column level
+		dataType: string
+		lineageTag: 43bfb1a4-4069-4cb1-9336-3f363f540393
+		summarizeBy: none
+		sourceColumn: level
+
+		annotation SummarizationSetBy = Automatic
+
+	column key
+		dataType: string
+		lineageTag: 3b7e5dc9-a8a9-442a-90a4-51e7d8917dc2
+		summarizeBy: none
+		sourceColumn: key
+
+		annotation SummarizationSetBy = Automatic
+
+	column metric
+		dataType: string
+		lineageTag: a2d4c133-0437-4f72-97f8-2d7329b543c7
+		summarizeBy: none
+		sourceColumn: metric
+
+		annotation SummarizationSetBy = Automatic
+
+	column model
+		dataType: string
+		lineageTag: 90d70c91-284a-40f9-b742-01700130a0f6
+		summarizeBy: none
+		sourceColumn: model
+
+		annotation SummarizationSetBy = Automatic
+
+	column p10
+		dataType: double
+		lineageTag: 0c7d6c21-c996-4ebd-b837-01c2006c2d6f
+		summarizeBy: sum
+		sourceColumn: p10
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column p50
+		dataType: double
+		lineageTag: 2a416cd6-266b-4df0-b146-c52f102f786d
+		summarizeBy: sum
+		sourceColumn: p50
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column p90
+		dataType: double
+		lineageTag: 04921e08-0012-48ef-a12f-0a770f2a263c
+		summarizeBy: sum
+		sourceColumn: p90
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column last_week_actual
+		dataType: double
+		lineageTag: 11f3cacf-98e9-42dd-b698-bedb69861ad3
+		summarizeBy: sum
+		sourceColumn: last_week_actual
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column growth_vs_last_week
+		dataType: double
+		lineageTag: f74f4bd4-21d8-444d-a2cf-988f4c3713c0
+		summarizeBy: sum
+		sourceColumn: growth_vs_last_week
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition next_week_forecast = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "next_week_forecast.parquet"))
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,7 @@
+expression DataFolder = "C:\Users\azzam\Desktop\My project\Final project (Asend co-op)\powerbi\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: eb350a21-4ba4-4593-98a7-b2eee537e301
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
