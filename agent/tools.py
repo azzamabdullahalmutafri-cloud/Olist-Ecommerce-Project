@@ -46,22 +46,28 @@ class Toolbox:
         return {
             "get_kpis": ("Dashboard KPIs (same definitions as Power BI): revenue, orders, AOV, on-time %, late rate, "
                          "avg review, delivery/promised days, freight share, repeat rate, at-risk open orders. "
-                         "Optional filters.",
+                         "Optional filters. With group_by it returns the KPIs per month, week, state, category or "
+                         "seller state, which can be sorted (sort_by, order) and cut (top). Use group_by for any "
+                         "ranking or comparison (top months by revenue, states with the highest late rate...).",
                          {"start_date": "YYYY-MM-DD or null", "end_date": "YYYY-MM-DD or null",
-                          "state": "customer state code e.g. SP, or null", "category": "product category or null"}),
-            "get_sales_forecast": ("Next-week (2018-08-20) forecast P10/P50/P90 from the champion model, the last 4 "
+                          "state": "customer state code e.g. SP, or null", "category": "product category or null",
+                          "group_by": "month | week | state | category | seller_state | null",
+                          "sort_by": "KPI name e.g. revenue, orders, late rate, avg review, or null",
+                          "order": "desc (highest first, default) | asc", "top": "number of groups, or null for all"}),
+            "get_sales_forecast": ("Next-week (2018-08-20) revenue forecast P10/P50/P90 from the chosen model, the last 4 "
                                    "actual weeks and the model test accuracy.",
                                    {"level": "total | state | category", "key": "ALL for total, state code or category",
-                                    "metric": "revenue | n_orders"}),
+                                    "metric": "revenue"}),
             "get_order_delay": ("Delay prediction for one order: predicted delivery date (P50/P90), promised date, "
-                                "at-risk flag, top 3 reasons, actual result if delivered.",
+                                "at-risk flag with the alert margin and threshold, top 3 reasons in plain words, "
+                                "actual result if delivered, and a ready-made summary with the computed numbers.",
                                 {"order_id": "full or first 8+ characters"}),
             "list_at_risk_orders": ("Open (not delivered) orders flagged at risk, worst first, with reasons.",
                                     {"state": "customer state code or null", "limit": "number, default 10"}),
             "get_model_performance": ("Official accuracy of the project models computed from the data: 'delay' "
                                       "(MAE vs Olist estimate and baselines, P90 coverage, per-fold MAE, alert "
                                       "recall/precision) or 'sales' (WAPE/MASE/coverage of all 11 forecast models, "
-                                      "champion). Use this for any model accuracy or comparison question.",
+                                      "chosen model). Use this for any model accuracy or comparison question.",
                                       {"model": "delay | sales"}),
             "search_docs": ("Semantic search in the project knowledge base: methodology, model metrics, EDA findings, "
                             "data dictionary and the Power BI dashboards (pages, visuals, DAX measures).",
@@ -134,7 +140,66 @@ class Toolbox:
         return ToolResult(f"{len(df)} rows\n{_md(df)}{note}", table=df)
 
     # ------------------------------------------------------------------ KPIs
-    def get_kpis(self, start_date=None, end_date=None, state=None, category=None):
+    GROUP_COLS = {"month": "month", "week": "week", "state": "customer_state", "customer_state": "customer_state",
+                  "category": "product_category", "product_category": "product_category",
+                  "seller_state": "seller_state"}
+    GROUP_SHOWN = ["Revenue (GMV, R$)", "Orders", "Avg order value (R$)", "Avg review", "Delivered orders",
+                   "Late rate", "Avg delivery days", "At-risk open orders"]
+    PCT_KPIS = {"Freight share", "Repeat customer rate", "On-time %", "Late rate"}
+
+    @staticmethod
+    def _kpi_values(o, risk_ids):
+        """All KPIs for one set of orders. Same rules as Power BI: revenue leaves out canceled and
+        unavailable orders; delivery KPIs use delivered orders only (in_delay_training = 1)."""
+        counted = o[~o["order_status"].isin(EXCLUDED_STATUSES) & o["order_value"].notna()]
+        dl = o[o["in_delay_training"] == 1]
+        per_cust = counted.groupby("customer_unique_id").size()
+        rev = counted["order_value"].sum()
+        return {
+            "Revenue (GMV, R$)": rev,
+            "Product revenue (R$)": counted["items_price"].sum(),
+            "Orders": len(counted),
+            "Avg order value (R$)": counted["order_value"].mean() if len(counted) else np.nan,
+            "Freight share": counted["freight_value"].sum() / rev if rev else np.nan,
+            "Repeat customer rate": (per_cust > 1).mean() if len(per_cust) else np.nan,
+            "Avg review": o["review_score"].mean(),
+            "Delivered orders": len(dl),
+            "On-time %": 1 - dl["is_late"].mean() if len(dl) else np.nan,
+            "Late rate": dl["is_late"].mean() if len(dl) else np.nan,
+            "Avg delivery days": dl["delivery_days"].mean() if len(dl) else np.nan,
+            "Avg promised days": dl["promised_days"].mean() if len(dl) else np.nan,
+            "Avg delay when late (days)": dl.loc[dl["is_late"] == 1, "delay_days"].mean() if len(dl) else np.nan,
+            "At-risk open orders": int(o["order_id"].isin(risk_ids).sum()),
+        }
+
+    def _fmt_kpi(self, name, v):
+        if v is None or (isinstance(v, float) and np.isnan(v)):
+            return "n/a"
+        if name in self.PCT_KPIS:
+            return f"{v:.1%}"
+        return f"{v:,.2f}" if isinstance(v, float) else f"{v:,}"
+
+    def _find_kpi(self, name):
+        n = str(name).lower().replace("_", " ").strip()
+        alias = {"revenue": "Revenue (GMV, R$)", "gmv": "Revenue (GMV, R$)", "sales": "Revenue (GMV, R$)",
+                 "orders": "Orders", "aov": "Avg order value (R$)", "review": "Avg review",
+                 "late": "Late rate", "delay": "Late rate", "on time": "On-time %", "at risk": "At-risk open orders"}
+        all_kpis = ["Revenue (GMV, R$)", "Product revenue (R$)", "Orders", "Avg order value (R$)", "Freight share",
+                    "Repeat customer rate", "Avg review", "Delivered orders", "On-time %", "Late rate",
+                    "Avg delivery days", "Avg promised days", "Avg delay when late (days)", "At-risk open orders"]
+        for k in all_kpis:
+            if n == k.lower():
+                return k
+        for a, k in alias.items():
+            if a in n:
+                return k
+        for k in all_kpis:
+            if n in k.lower():
+                return k
+        return None
+
+    def get_kpis(self, start_date=None, end_date=None, state=None, category=None,
+                 group_by=None, sort_by=None, order="desc", top=None):
         where, params = ["1=1"], []
         if start_date:
             where.append("purchase_date >= ?"); params.append(str(start_date)[:10])
@@ -145,40 +210,59 @@ class Toolbox:
         if category:
             where.append("product_category = ?"); params.append(str(category))
         o = self._query(f"""SELECT order_id, order_status, order_value, items_price, freight_value, review_score,
-                                   in_delay_training, is_late, delivery_days, promised_days, delay_days, customer_unique_id
+                                   in_delay_training, is_late, delivery_days, promised_days, delay_days,
+                                   customer_unique_id, purchase_date, customer_state, seller_state, product_category
                             FROM fact_orders WHERE {' AND '.join(where)}""", params)
         if o.empty:
             return ToolResult("No orders match these filters.")
-        counted = o[~o["order_status"].isin(EXCLUDED_STATUSES) & o["order_value"].notna()]
-        dl = o[o["in_delay_training"] == 1]
-        per_cust = counted.groupby("customer_unique_id").size()
-        risk = self._query("SELECT order_id FROM delay_predictions WHERE split = 'open' AND at_risk = 1")
-        k = {
-            "Revenue (GMV, R$)": counted["order_value"].sum(),
-            "Product revenue (R$)": counted["items_price"].sum(),
-            "Orders": len(counted),
-            "Avg order value (R$)": counted["order_value"].mean(),
-            "Freight share": counted["freight_value"].sum() / counted["order_value"].sum(),
-            "Repeat customer rate": (per_cust > 1).mean(),
-            "Avg review": o["review_score"].mean(),
-            "Delivered orders": len(dl),
-            "On-time %": 1 - dl["is_late"].mean() if len(dl) else np.nan,
-            "Late rate": dl["is_late"].mean() if len(dl) else np.nan,
-            "Avg delivery days": dl["delivery_days"].mean(),
-            "Avg promised days": dl["promised_days"].mean(),
-            "Avg delay when late (days)": dl.loc[dl["is_late"] == 1, "delay_days"].mean(),
-            "At-risk open orders": int(o["order_id"].isin(risk["order_id"]).sum()),
-        }
-        pct = {"Freight share", "Repeat customer rate", "On-time %", "Late rate"}
-        df = pd.DataFrame({"KPI": list(k), "Value": [f"{v:.1%}" if n in pct else f"{v:,.2f}" if isinstance(v, float)
-                                                     else f"{v:,}" for n, v in k.items()]})
+        risk_ids = self._query("SELECT order_id FROM delay_predictions WHERE split = 'open' AND at_risk = 1")["order_id"]
         scope = ", ".join(f"{n}={v}" for n, v in [("from", start_date), ("to", end_date), ("state", state),
                                                    ("category", category)] if v) or "all data (2016-09 to 2018-10)"
-        return ToolResult(f"KPIs for {scope}:\n{_md(df)}", table=df)
+
+        if not group_by:
+            k = self._kpi_values(o, risk_ids)
+            df = pd.DataFrame({"KPI": list(k), "Value": [self._fmt_kpi(n, v) for n, v in k.items()]})
+            return ToolResult(f"KPIs for {scope}:\n{_md(df)}", table=df)
+
+        gkey = str(group_by).lower().strip()
+        if gkey not in self.GROUP_COLS:
+            return ToolResult(f"group_by must be one of: month, week, state, category, seller_state.", error=True)
+        col = self.GROUP_COLS[gkey]
+        if col == "month":
+            o["month"] = o["purchase_date"].str[:7]
+        elif col == "week":
+            d = pd.to_datetime(o["purchase_date"])
+            o["week"] = (d - pd.to_timedelta(d.dt.weekday, unit="D")).dt.strftime("%Y-%m-%d")
+        rows = []
+        for g, part in o.groupby(col, dropna=True):
+            rows.append({gkey: g, **self._kpi_values(part, risk_ids)})
+        raw = pd.DataFrame(rows)
+        sort_col = self._find_kpi(sort_by) if sort_by else None
+        if sort_by and sort_col is None:
+            return ToolResult(f"Unknown KPI '{sort_by}'. Use one of: {', '.join(self.GROUP_SHOWN)}.", error=True)
+        if sort_col:
+            raw = raw.sort_values(sort_col, ascending=str(order).lower().startswith("asc"), na_position="last")
+        else:
+            raw = raw.sort_values(gkey)
+        n_groups = len(raw)
+        if top:
+            raw = raw.head(int(top))
+        shown = self.GROUP_SHOWN + ([sort_col] if sort_col and sort_col not in self.GROUP_SHOWN else [])
+        df = raw[[gkey] + shown].copy()
+        for c in shown:
+            df[c] = [self._fmt_kpi(c, v) for v in raw[c]]
+        head = f"KPIs by {gkey} for {scope}" + (f", sorted by {sort_col} ({'lowest' if str(order).lower().startswith('asc') else 'highest'} first)" if sort_col else "")
+        head += f", showing {len(df)} of {n_groups} groups" if top else ""
+        rules = ("Rules: revenue and orders leave out canceled and unavailable orders; late rate and delivery days "
+                 "use delivered orders only. Small groups (few delivered orders) can have extreme rates.")
+        return ToolResult(f"{head}:\n{_md(df, max_rows=40)}\n{rules}", table=df)
 
     # -------------------------------------------------------------- forecast
     def get_sales_forecast(self, level="total", key="ALL", metric="revenue"):
-        level, metric = str(level).lower(), {"orders": "n_orders"}.get(str(metric).lower(), str(metric).lower())
+        level, metric = str(level).lower(), str(metric).lower()
+        if metric != "revenue":
+            return ToolResult("Only the revenue forecast exists (the order-count forecast was dropped). "
+                              "Call again with metric='revenue'.", error=True)
         key = "ALL" if level == "total" else (str(key).upper() if level == "state" else str(key))
         f = self._query("""SELECT week_start, model, p10, p50, p90 FROM sales_forecast
                            WHERE split='forecast' AND is_chosen=1 AND level=? AND key=? AND metric=?""",
@@ -188,12 +272,10 @@ class Toolbox:
             return ToolResult(f"No forecast for level={level}, key={key}. Available keys: {', '.join(keys)}", error=True)
         col = "revenue" if metric == "revenue" else "n_orders"
         hist = self._query(f"""SELECT substr(week_start,1,10) AS week_start, {col} AS actual FROM sales_weekly
-                               WHERE level=? AND key=? AND week_start <= '2018-08-13 23:59:59'
-                               ORDER BY week_start DESC LIMIT 4""", (level, key)).iloc[::-1]
+                               WHERE level=? AND key=? AND week_start < ?
+                               ORDER BY week_start DESC LIMIT 4""", (level, key, f["week_start"].min())).iloc[::-1]
         acc = self._query("SELECT * FROM sales_forecast_metrics WHERE chosen=1 AND metric=?", (metric,))
         f["week_start"] = f["week_start"].str[:10]
-        if metric == "n_orders":
-            f[["p10", "p50", "p90"]] = f[["p10", "p50", "p90"]].round(0).astype(int)
         wape_col = {"total": "WAPE total", "state": "WAPE state", "category": "WAPE category"}[level]
         acc_txt = (f"Model test accuracy (12 weeks): {wape_col} {acc[wape_col].iloc[0]:.1%}, "
                    f"P10-P90 coverage {acc['P10-P90 coverage'].iloc[0]:.0%}") if not acc.empty else ""
@@ -204,14 +286,63 @@ class Toolbox:
         return ToolResult(text, table=table)
 
     # ----------------------------------------------------------------- delay
+    # Plain-language text for the reason labels written by the delay notebook ("label = value (+x%)").
+    # {v} is the value; "no history" values use the second text.
+    REASON_TEXT = {
+        "promised days": ("Olist promised {v} days", None),
+        "state avg days 14d": ("deliveries to the customer's state took {v} days on average in the last 14 days",
+                               "there were no deliveries to the customer's state in the last 14 days (no recent history)"),
+        "state late rate 14d": ("share of late deliveries to the customer's state in the last 14 days: {v}",
+                                "no deliveries to the customer's state in the last 14 days"),
+        "state orders 14d": ("orders delivered to the customer's state in the last 14 days: {v}", None),
+        "seller handling days": ("the seller usually takes {v} days to hand an order to the carrier",
+                                 "the seller has no past orders, so its handling time is unknown"),
+        "seller late shipping rate": ("share of the seller's orders handed to the carrier after the deadline: {v}",
+                                      "the seller has no past orders, so its shipping record is unknown"),
+        "seller avg days": ("the seller's past orders took {v} days on average",
+                            "the seller has no past delivered orders"),
+        "seller late rate": ("share of the seller's past orders that arrived late: {v}",
+                             "the seller has no past delivered orders"),
+        "seller past orders": ("the seller had {v} delivered orders before this one", None),
+        "order load 7d": ("orders in the last 7 days were {v} times the usual level of the last 28 days "
+                          "(1 = normal load)", None),
+        "distance km": ("distance from seller to customer: {v} km", None),
+        "same state": ("seller and customer are in the same state: {v} (0 = no, 1 = yes)", None),
+        "customer state": ("customer state: {v}", None),
+        "seller state": ("seller state: {v}", None),
+        "customer location": ("customer location (state {v})", None),
+        "seller location": ("seller location (state {v})", None),
+        "category": ("product category: {v}", None),
+        "payment type": ("payment type: {v}", None),
+        "Black Friday week": ("bought in Black Friday week", None),
+        "holiday": ("bought on or near a holiday", None),
+        "day of week": ("day of the week of the purchase: {v} (0 = Monday)", None),
+        "hour": ("hour of the purchase: {v}", None),
+        "price": ("price: R$ {v}", None), "freight": ("freight: R$ {v}", None),
+        "freight / price": ("freight divided by price: {v}", None),
+        "weight g": ("weight: {v} g", None), "volume cm3": ("size: {v} cm3", None),
+        "items": ("items in the order: {v}", None), "products": ("different products: {v}", None),
+        "sellers": ("sellers in the order: {v}", None), "installments": ("payment installments: {v}", None),
+    }
+
+    def _explain_reason(self, reason):
+        m = re.match(r"^(.*?) = (.*) \(([+-]?\d+%)\)$", str(reason))
+        if not m:
+            return str(reason)
+        label, value, effect = m.groups()
+        text, no_hist = self.REASON_TEXT.get(label, (f"{label}: {{v}}", None))
+        text = no_hist if value == "no history" and no_hist else text.format(v=value)
+        return f"{text} -> raises the pessimistic (P90) delivery time by about {effect.lstrip('+')}"
+
     def get_order_delay(self, order_id):
         oid = str(order_id).strip().lower()
         if len(oid) < 8:
             return ToolResult("Give at least the first 8 characters of the order id.", error=True)
         d = self._query("""SELECT p.order_id, p.order_status, substr(p.purchase_date,1,10) AS purchase_date,
-                                  substr(p.estimated_date,1,10) AS promised_date, substr(p.eta_p50,1,10) AS eta_p50,
-                                  substr(p.eta_p90,1,10) AS eta_p90, p.delivery_days_p50, p.delivery_days_p90,
-                                  p.delay_days_pred, p.at_risk, p.reason_1, p.reason_2, p.reason_3,
+                                  substr(p.estimated_date,1,10) AS promised_date, o.promised_days,
+                                  substr(p.eta_p50,1,10) AS eta_p50, substr(p.eta_p90,1,10) AS eta_p90,
+                                  p.delivery_days_p50, p.delivery_days_p90, p.delay_days_pred, p.delay_days_p90,
+                                  p.alert_threshold, p.at_risk, p.reason_1, p.reason_2, p.reason_3,
                                   p.actual_delivery_days, p.actual_delay_days, p.split,
                                   o.customer_state, o.seller_state, o.product_category, o.distance_km
                            FROM delay_predictions p LEFT JOIN fact_orders o USING (order_id)
@@ -221,10 +352,44 @@ class Toolbox:
         if len(d) > 1:
             return ToolResult(f"{len(d)} orders start with '{order_id}'. Use more characters:\n{_md(d[['order_id']])}")
         row = d.iloc[0].to_dict()
-        lines = [f"{k}: {v}" for k, v in row.items() if v is not None and not (isinstance(v, float) and np.isnan(v))]
-        lines.append("Meaning: delay_days_pred < 0 means expected early; at_risk=1 means the alert fired; "
-                     "split=backtest means an out-of-time prediction, in_sample = training period, open = not delivered.")
-        return ToolResult("\n".join(lines), table=d.T.reset_index().set_axis(["field", "value"], axis=1))
+        ok = lambda v: v is not None and not (isinstance(v, float) and np.isnan(v))  # noqa: E731
+
+        def early_late(days):
+            if days < 0:
+                return f"{abs(days):g} days before the promised date (early)"
+            if days > 0:
+                return f"{days:g} days after the promised date (late)"
+            return "on the promised date"
+
+        lines = [f"{k}: {v}" for k, v in row.items() if ok(v) and not k.startswith("reason_")]
+        summary = ["", "Ready-made summary (use these numbers as they are, do not recompute):"]
+        summary.append(f"- Predicted (P50): delivery in {row['delivery_days_p50']:g} days, "
+                       f"{early_late(round(row['delay_days_pred'], 1))}.")
+        if ok(row.get("actual_delivery_days")) and ok(row.get("actual_delay_days")):
+            summary.append(f"- Actual: delivered in {row['actual_delivery_days']:g} days, "
+                           f"{early_late(round(row['actual_delay_days'], 1))}. The P50 prediction missed by "
+                           f"{abs(row['actual_delivery_days'] - row['delivery_days_p50']):.1f} days.")
+        elif row.get("split") == "open":
+            summary.append("- Actual: not delivered yet (open order).")
+        margin, thr = row.get("delay_days_p90"), row.get("alert_threshold")
+        if ok(margin) and ok(thr):
+            verdict = ("FLAGGED at risk, because the margin is above the threshold" if row["at_risk"] == 1
+                       else "NOT flagged, because the margin is not above the threshold")
+            summary.append(f"- Alert: pessimistic margin = P90 delivery days {row['delivery_days_p90']:g} minus "
+                           f"promised days {row['promised_days']:g} = {margin:.1f} days. Alert threshold at that time "
+                           f"= {thr:.2f} days (the 85th percentile of this margin over the orders of the previous "
+                           f"28 days). {verdict}."
+                           + (" The alert compares the order with recent orders, so it can fire even when the "
+                              "order is expected to arrive before the promised date." if row["at_risk"] == 1 else ""))
+        else:
+            summary.append(f"- Alert: at_risk = {row['at_risk']} (no threshold available for this period).")
+        reasons = [self._explain_reason(row[c]) for c in ("reason_1", "reason_2", "reason_3") if ok(row.get(c))]
+        if reasons:
+            summary.append("- Top reasons (what pushed the pessimistic delivery time up the most):")
+            summary += [f"  {i}. {r}" for i, r in enumerate(reasons, 1)]
+        summary.append("Meaning of split: backtest = out-of-time prediction, in_sample = training period, "
+                       "open = not delivered.")
+        return ToolResult("\n".join(lines + summary), table=d.T.reset_index().set_axis(["field", "value"], axis=1))
 
     def list_at_risk_orders(self, state=None, limit=10):
         params, cond = [], ""
@@ -251,11 +416,12 @@ class Toolbox:
             for metric, g in m.groupby("metric"):
                 g = g.sort_values("WAPE all series").drop(columns="metric")
                 champ = g[g["chosen"] == 1].iloc[0]
-                parts.append(f"Metric {metric} - champion '{champ['model']}': WAPE total {champ['WAPE total']:.1%}, "
+                parts.append(f"Metric {metric} - chosen model '{champ['model']}': WAPE total {champ['WAPE total']:.1%}, "
                              f"WAPE all series {champ['WAPE all series']:.1%}, MASE {champ['MASE']:.2f}, "
                              f"P10-P90 coverage {champ['P10-P90 coverage']:.0%}\n{_md(g)}")
-            return ToolResult("Sales forecast models on the 12 test weeks (lower WAPE is better; the champion "
-                              "was chosen on separate calibration weeks):\n\n" + "\n\n".join(parts), table=m)
+            return ToolResult("Sales forecast models on the 12 test weeks (lower WAPE is better; chosen = 1 is the "
+                              "model the system uses; how it was chosen is in search_docs):\n\n" + "\n\n".join(parts),
+                              table=m)
         d = self._query("""SELECT substr(p.purchase_date,1,10) AS purchase_date, p.actual_delivery_days,
                                   p.delivery_days_p50, p.delivery_days_p90, p.at_risk, p.actual_delay_days,
                                   o.promised_days

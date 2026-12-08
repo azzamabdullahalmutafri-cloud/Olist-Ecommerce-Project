@@ -49,8 +49,8 @@ TABLES = {
     "sales_weekly": ("Weekly revenue and orders per level (total/state/category) and key.", {
         "level": "total, state or category", "key": "ALL for total, state code or category name",
         "use_for_training": "1 for weeks 2017-01-02 to 2018-08-13"}),
-    "sales_forecast": ("Forecasts of every sales model: split = backtest, black_friday_backtest or forecast; is_chosen = 1 for the champion model.", {
-        "metric": "revenue or n_orders", "p10/p50/p90": "forecast quantiles", "actual": "actual value when known"}),
+    "sales_forecast": ("Forecasts of every sales model: split = backtest, black_friday_backtest or forecast; is_chosen = 1 for the chosen model (the one the system uses).", {
+        "metric": "revenue", "p10/p50/p90": "forecast quantiles", "actual": "actual value when known"}),
     "sales_forecast_metrics": ("Test-period accuracy (WAPE, MASE, coverage) of every sales model.", {}),
     "delay_predictions": ("Delay model output for every order: split = backtest (out-of-time), in_sample or open (not delivered yet).", {
         "eta_p50/eta_p90": "predicted delivery dates", "delivery_days_p50/delivery_days_p90": "predicted days to deliver",
@@ -136,7 +136,7 @@ def metric_docs(cfg):
         for metric, g in m.groupby("metric"):
             docs.append(_table_doc(g.drop(columns="metric"), f"Sales forecast models compared ({metric}, 12 test weeks)",
                                    f"metrics:sales_{metric}", "metrics",
-                                   "WAPE lower is better; chosen = champion model selected on calibration weeks."))
+                                   "WAPE lower is better; chosen = 1 is the model the system uses."))
     if (rep / "delay_experiments.csv").exists():
         docs.append(_table_doc(pd.read_csv(rep / "delay_experiments.csv").drop(columns=["seconds"], errors="ignore"),
                                "Delay model experiments (feature and tuning tests)", "metrics:delay_exp", "metrics",

@@ -43,12 +43,19 @@ ollama pull bge-m3
 ```
 
 ## Settings
-`config.yaml` -> `agent:` (Ollama URL, models, thinking mode, context size, max steps, SQL limits).
+`config.yaml` -> `agent:` (Ollama URL, models, thinking mode, context size, max steps, SQL limits). The agent reads `data/processed_v2/olist.db` and `reports_v2/` by default; to change this, add `db_path` / `reports_dir` under `agent:`.
 If the GPU runs out of memory, lower `num_ctx` (for example 8192).
 
 ## Tests
 `python -m pytest agent/tests -q` runs the tools against `olist.db` and the agent loop with a fake LLM (no Ollama needed).
 
 ## Evaluation with the real model
-`python -m agent.eval_agent --runs 3` asks 11 reference questions (Arabic and English, one per tool plus an
-out-of-scope question) and checks the answers against the known values. Results go to `reports/agent_eval.csv`.
+`python -m agent.eval_agent --runs 3` asks 15 reference questions (Arabic and English, one per tool, an
+out-of-scope question, and 4 questions the agent used to get wrong) and checks the answers against the known
+values and known wrong answers. Results go to `reports_v2/agent_eval.csv`. Add `--think on` or `--think off` to
+compare the thinking mode (saved as `agent_eval_think_on.csv` / `agent_eval_think_off.csv`).
+
+## Number check
+After the answer is written, every number in it is looked up in the tool results (after rounding, or as a
+ratio of two of them). If a number is not found, the model rewrites the answer once using only the numbers of
+the tool results, and the app shows a short note under the answer.

@@ -4,7 +4,7 @@
 
 ## EDA finding
 
-2. Geography: the late rate is 21.4% in AL vs 4.0% in PR (5.3x). By distance: 12.0% late for 2000+ km vs 4.4% for 0-100 km.
+2. Geography: the late rate is 21.4% in AL vs 4.0% in PR (5.3x). By distance: 12.0% late for 2000+ km vs 4.5% for 0-100 km.
 
 ## EDA finding
 

@@ -1,6 +1,6 @@
 1. Olist's estimate vs reality: Olist promises 24.4 days on average, orders arrive in 12.5 days. 93.2% arrive on or before the estimate. The estimate is off by 13.3 days on average (MAE) - this is the baseline the delay model must beat.
 
-2. Geography: the late rate is 21.4% in AL vs 4.0% in PR (5.3x). By distance: 12.0% late for 2000+ km vs 4.4% for 0-100 km.
+2. Geography: the late rate is 21.4% in AL vs 4.0% in PR (5.3x). By distance: 12.0% late for 2000+ km vs 4.5% for 0-100 km.
 
 3. Delay vs satisfaction: average review is 4.29 for on-time orders vs 2.27 for late orders. Share of 1-star reviews: 7% on time vs 54% late.
 

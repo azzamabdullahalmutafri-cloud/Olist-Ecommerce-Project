@@ -1,0 +1,8 @@
+seller_id,seller_zip_code_prefix,seller_city,seller_state,check,reason,action
+5962468f885ea01a1b6a97a218797b0a,82040,curitiba,PR,seller_zip_not_in_map,"zip prefix not in the geolocation table - normal level (below 1.0%), kept and handled by the cleaning rules",kept
+2aafae69bf4c41fbd94053d9413e87ee,91901,porto alegre,RS,seller_zip_not_in_map,"zip prefix not in the geolocation table - normal level (below 1.0%), kept and handled by the cleaning rules",kept
+2a50b7ee5aebecc6fd0ff9784a4747d6,72580,brasilia,DF,seller_zip_not_in_map,"zip prefix not in the geolocation table - normal level (below 1.0%), kept and handled by the cleaning rules",kept
+2e90cb1677d35cfe24eef47d441b7c87,02285,sao paulo,SP,seller_zip_not_in_map,"zip prefix not in the geolocation table - normal level (below 1.0%), kept and handled by the cleaning rules",kept
+0b3f27369a4d8df98f7eb91077e438ac,07412,aruja,SP,seller_zip_not_in_map,"zip prefix not in the geolocation table - normal level (below 1.0%), kept and handled by the cleaning rules",kept
+42bde9fef835393bb8a8849cb6b7f245,71551,brasilia,DF,seller_zip_not_in_map,"zip prefix not in the geolocation table - normal level (below 1.0%), kept and handled by the cleaning rules",kept
+870d0118f7a9d85960f29ad89d5d989a,37708,pocos de caldas,MG,seller_zip_not_in_map,"zip prefix not in the geolocation table - normal level (below 1.0%), kept and handled by the cleaning rules",kept

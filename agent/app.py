@@ -102,6 +102,8 @@ for msg in st.session_state.messages:
                 for s in msg["steps"]:
                     render_step(st, s)
         st.markdown(msg["content"])
+        if msg.get("note"):
+            st.caption(msg["note"])
 
 prompt = st.chat_input("Ask about sales, delivery delays, forecasts, reviews or the dashboards…")
 prompt = prompt or st.session_state.pop("pending", None)
@@ -129,18 +131,35 @@ if prompt:
                     break
             status.update(label=f"Done · {len(steps)} tool call(s)", state="complete", expanded=False)
 
+            final = {}
+
             def stream():
                 if first:
                     yield first
                 for kind, payload in events:
                     if kind == "token":
                         yield payload
+                    elif kind in ("revised", "done"):
+                        final[kind] = payload
 
-            answer = st.write_stream(stream())
+            box = st.empty()
+            with box.container():
+                answer = st.write_stream(stream())
+            run = final.get("revised")
+            if run is not None:
+                # the number check found numbers that are not in the tool results: show the rewritten answer
+                answer = run.answer
+                box.markdown(answer)
+                note = "⚠️ Corrected: a number in the first answer did not match the data."
+                if run.unsupported:
+                    note += " Still not found in the data: " + ", ".join(run.unsupported)
+                st.caption(note)
+                st.session_state.last_note = note
             sources = {f"{s['title']}" for st_ in steps for s in st_.get("sources", []) if s["source"] != "reviews"}
             if sources:
                 st.caption("Sources: " + " · ".join(sorted(sources)))
         except OllamaError as exc:
             answer = f"⚠️ {exc}"
             st.error(answer)
-    st.session_state.messages.append({"role": "assistant", "content": answer or "", "steps": steps})
+    st.session_state.messages.append({"role": "assistant", "content": answer or "", "steps": steps,
+                                      "note": st.session_state.pop("last_note", None)})

@@ -1,7 +1,7 @@
 """Build dashboard-ready tables for Power BI from olist.db.
 
 Power BI reads the Parquet files in powerbi/data (no database driver needed). Every table comes from
-data/processed/olist.db, so the dashboard, the models and the Agent share one source of truth.
+data/processed_v2/olist.db, so the dashboard, the models and the Agent share one source of truth.
 
 Run after the pipeline and the model notebooks:
     python powerbi/prepare_powerbi_data.py
@@ -15,10 +15,11 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-DB_PATH = ROOT / "data" / "processed" / "olist.db"
+DB_PATH = ROOT / "data" / "processed_v2" / "olist.db"
 OUT = ROOT / "powerbi" / "data"
 EXCLUDED_STATUSES = ["canceled", "unavailable"]
 MIN_SELLER_ORDERS = 30
+MIN_GROUP_ROWS, MIN_GROUP_LATE = 2000, 100   # rarer values are grouped as "Other" in the *_grp columns
 STATE_NAMES = {   # full names so Power BI maps can place the states
     "AC": "Acre", "AL": "Alagoas", "AP": "Amapá", "AM": "Amazonas", "BA": "Bahia", "CE": "Ceará",
     "DF": "Distrito Federal", "ES": "Espírito Santo", "GO": "Goiás", "MA": "Maranhão", "MT": "Mato Grosso",
@@ -91,8 +92,13 @@ def main():
     orders["purchase_weekday"] = o["purchase_dow"].map(lambda d: f"{int(d) + 1} {days[int(d)]}")
     orders["approval_hours"] = o["approval_hours"]
     orders["payment_installments"] = o["payment_installments"]
-    for c in ["customer_state_grp", "seller_state_grp", "product_category_grp", "payment_type_grp"]:
-        orders[c] = o[c]
+    # Rare values -> "Other": fewer than 2,000 delivered orders or fewer than 100 late ones (the same rule as the
+    # imbalance check of the pipeline; the v2 pipeline no longer stores these columns in fact_orders).
+    trained = o[o["in_delay_training"] == 1]
+    for col in ["customer_state", "seller_state", "product_category", "payment_type"]:
+        stats = trained.groupby(col)["is_late"].agg(["size", "sum"])
+        keep = stats[(stats["size"] >= MIN_GROUP_ROWS) & (stats["sum"] >= MIN_GROUP_LATE)].index
+        orders[f"{col}_grp"] = o[col].where(o[col].isin(keep), "Other")
     orders["delivery_status"] = np.select([orders["delay_days"] < 0, orders["delay_days"] == 0],
                                           ["1 Early", "2 On time"], "3 Late")
     orders["delivery_status"] = orders["delivery_status"].where(orders["delivered"] == 1)
@@ -165,17 +171,22 @@ def main():
     save(dp, "delay_predictions")
 
     # ---------------------------------------------------------------- delay model comparison (backtest, 4 periods)
-    bm = read('SELECT * FROM delay_backtest_metrics')
-    bm["err"] = bm["MAE (days)"] * bm["orders"]
-    rows = []
-    names = {"Olist estimate": "Olist estimate", "Olist estimate - margin": "Olist estimate - avg margin",
-             "Constant (median)": "Same number for every order", "State median": "Median per customer state"}
-    for model, label in names.items():
-        g = bm[(bm["experiment"] == "baseline") & (bm["model"] == model)]
-        rows.append({"model": label, "type": "Baseline", "mae_days": g["err"].sum() / g["orders"].sum()})
-    g = bm[(bm["experiment"] == "peak_variants") & (bm["model"] == "C_peak_weight")]
-    rows.append({"model": "LightGBM v1 (03)", "type": "Our model", "mae_days": g["err"].sum() / g["orders"].sum()})
+    # Simple rules, measured only on orders delivered before the first test period, so they use no test information.
     bt = dp[dp["split"] == "backtest"]
+    first_test = pd.to_datetime(bt["purchase_date"]).min()
+    past = o[(o["in_delay_training"] == 1) & (pd.to_datetime(o["order_delivered_customer_date"]) < first_test)]
+    margin = (past["promised_days"] - past["delivery_days"]).mean()
+    usual = past["delivery_days"].median()
+    state_usual = past.groupby("customer_state")["delivery_days"].median()
+    y = bt["actual_delivery_days"].astype(float)
+    promised = bt["promised_days"].astype(float)
+    rules = {
+        "Olist estimate": promised,
+        "Olist estimate - avg margin": promised - margin,
+        "Same number for every order": pd.Series(usual, index=bt.index),
+        "Median per customer state": bt["customer_state"].map(state_usual).fillna(usual).astype(float),
+    }
+    rows = [{"model": name, "type": "Baseline", "mae_days": (pred - y).abs().mean()} for name, pred in rules.items()]
     rows.append({"model": "LightGBM v2 – final (03b)", "type": "Our model", "mae_days": bt["abs_error_days"].mean()})
     cmp_ = pd.DataFrame(rows)
     olist = cmp_.loc[cmp_["model"] == "Olist estimate", "mae_days"].iloc[0]

@@ -1,16 +1,3 @@
-## Data dictionary - delay_backtest_metrics
-
-Table delay_backtest_metrics: Per-fold backtest metrics of the delay models and baselines.
-  - fold
-  - model
-  - orders
-  - MAE (days)
-  - experiment
-  - recall
-  - precision
-  - flagged %
-  - P90 coverage
-
 ## Data dictionary - delay_experiments
 
 Table delay_experiments: Feature/tuning experiments for the delay model.
@@ -60,6 +47,7 @@ Table dim_customer: Customers with averaged zip-code coordinates.
   - customer_state
   - customer_lat
   - customer_lng
+  - customer_geo_source
 
 ## Data dictionary - dim_date
 
@@ -103,6 +91,7 @@ Table dim_seller: Sellers with averaged zip-code coordinates.
   - seller_state
   - seller_lat
   - seller_lng
+  - seller_geo_source
 
 ## Data dictionary - fact_order_items
 
@@ -175,10 +164,6 @@ Table fact_orders: One row per order with customer, seller, payment, review and 
   - is_delivered: 1 if delivered
   - is_late: 1 if delay_days > 0
   - in_delay_training: 1 if delivered with valid dates
-  - customer_state_grp: top values, rest grouped as Other
-  - seller_state_grp: top values, rest grouped as Other
-  - product_category_grp: top values, rest grouped as Other
-  - payment_type_grp: top values, rest grouped as Other
 
 ## Data dictionary - fact_payments
 
@@ -202,11 +187,11 @@ Table fact_reviews: Customer reviews; comments are in Portuguese.
 
 ## Data dictionary - sales_forecast
 
-Table sales_forecast: Forecasts of every sales model: split = backtest, black_friday_backtest or forecast; is_chosen = 1 for the champion model.
+Table sales_forecast: Forecasts of every sales model: split = backtest, black_friday_backtest or forecast; is_chosen = 1 for the chosen model (the one the system uses).
   - week_start
   - level
   - key
-  - metric: revenue or n_orders
+  - metric: revenue
   - model
   - is_chosen
   - split

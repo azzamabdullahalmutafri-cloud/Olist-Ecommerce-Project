@@ -47,6 +47,12 @@ def main():
         sys.exit(f"Embedding model missing. Run:  ollama pull {cfg['embed_model']}")
 
     manifest = {"embed_model": cfg["embed_model"], "built_at": datetime.now().isoformat(timespec="seconds")}
+    old_manifest = cfg["index_dir"] / "manifest.json"
+    if args.docs_only and old_manifest.exists():
+        # --docs-only keeps the reviews index, so keep its count in the manifest too
+        previous = json.loads(old_manifest.read_text(encoding="utf-8"))
+        if "reviews" in previous:
+            manifest["reviews"] = previous["reviews"]
 
     docs = build_docs(cfg)
     print(f"Docs: {len(docs)} chunks (readable copy in {cfg['knowledge_dir'] / 'generated'})")

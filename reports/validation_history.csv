@@ -1,0 +1,158 @@
+run,table,check,action,n_rows,n_total,limit_pct,pct,source,usual_pct,alert
+2026-12-05_173235,orders,duplicate_conflict,none,0,99441,,0.0,,,
+2026-12-05_173235,orders,duplicate_exact,none,0,99441,,0.0,,,
+2026-12-05_173235,order_items,duplicate_conflict,none,0,112650,,0.0,,,
+2026-12-05_173235,order_items,duplicate_exact,none,0,112650,,0.0,,,
+2026-12-05_173235,customers,duplicate_conflict,none,0,99441,,0.0,,,
+2026-12-05_173235,customers,duplicate_exact,none,0,99441,,0.0,,,
+2026-12-05_173235,sellers,duplicate_conflict,none,0,3095,,0.0,,,
+2026-12-05_173235,sellers,duplicate_exact,none,0,3095,,0.0,,,
+2026-12-05_173235,products,duplicate_conflict,none,0,32951,,0.0,,,
+2026-12-05_173235,products,duplicate_exact,none,0,32951,,0.0,,,
+2026-12-05_173235,payments,duplicate_conflict,none,0,103886,,0.0,,,
+2026-12-05_173235,payments,duplicate_exact,none,0,103886,,0.0,,,
+2026-12-05_173235,reviews,duplicate_conflict,none,0,99224,,0.0,,,
+2026-12-05_173235,reviews,duplicate_exact,none,0,99224,,0.0,,,
+2026-12-05_173235,category_translation,duplicate_conflict,none,0,71,,0.0,,,
+2026-12-05_173235,category_translation,duplicate_exact,none,0,71,,0.0,,,
+2026-12-05_173235,order_items,price_not_positive,none,0,112650,,0.0,,,
+2026-12-05_173235,order_items,negative_freight,none,0,112650,,0.0,,,
+2026-12-05_173235,payments,negative_payment,none,0,103886,,0.0,,,
+2026-12-05_173235,reviews,invalid_review_score,none,0,99224,,0.0,,,
+2026-12-05_173235,orders,unreadable_date,none,0,99441,,0.0,,,
+2026-12-05_173235,orders,delivered_before_purchase,none,0,99441,,0.0,,,
+2026-12-05_173235,orders,promised_before_purchase,none,0,99441,,0.0,,,
+2026-12-05_173235,orders,carrier_before_purchase,kept,166,99441,0.5,0.167,,,
+2026-12-05_173235,orders,delivered_before_carrier,kept,23,99441,0.5,0.023,,,
+2026-12-05_173235,customers,customer_zip_not_in_map,kept,278,99441,1.0,0.28,,,
+2026-12-05_173235,sellers,seller_zip_not_in_map,kept,7,3095,1.0,0.226,,,
+2026-12-05_173235,products,missing_category,kept,610,32951,3.0,1.851,,,
+2026-12-05_202045,orders,duplicate_conflict,none,0,99441,,0.0,errors,,False
+2026-12-05_202045,orders,duplicate_exact,none,0,99441,,0.0,errors,,False
+2026-12-05_202045,order_items,duplicate_conflict,none,0,112650,,0.0,errors,,False
+2026-12-05_202045,order_items,duplicate_exact,none,0,112650,,0.0,errors,,False
+2026-12-05_202045,customers,duplicate_conflict,none,0,99441,,0.0,errors,,False
+2026-12-05_202045,customers,duplicate_exact,none,0,99441,,0.0,errors,,False
+2026-12-05_202045,sellers,duplicate_conflict,none,0,3095,,0.0,errors,,False
+2026-12-05_202045,sellers,duplicate_exact,none,0,3095,,0.0,errors,,False
+2026-12-05_202045,products,duplicate_conflict,none,0,32951,,0.0,errors,,False
+2026-12-05_202045,products,duplicate_exact,none,0,32951,,0.0,errors,,False
+2026-12-05_202045,payments,duplicate_conflict,none,0,103886,,0.0,errors,,False
+2026-12-05_202045,payments,duplicate_exact,none,0,103886,,0.0,errors,,False
+2026-12-05_202045,reviews,duplicate_conflict,none,0,99224,,0.0,errors,,False
+2026-12-05_202045,reviews,duplicate_exact,none,0,99224,,0.0,errors,,False
+2026-12-05_202045,category_translation,duplicate_conflict,none,0,71,,0.0,errors,,False
+2026-12-05_202045,category_translation,duplicate_exact,none,0,71,,0.0,errors,,False
+2026-12-05_202045,order_items,price_not_positive,none,0,112650,,0.0,errors,,False
+2026-12-05_202045,order_items,negative_freight,none,0,112650,,0.0,errors,,False
+2026-12-05_202045,payments,negative_payment,none,0,103886,,0.0,errors,,False
+2026-12-05_202045,reviews,invalid_review_score,none,0,99224,,0.0,errors,,False
+2026-12-05_202045,orders,unreadable_date,none,0,99441,,0.0,errors,,False
+2026-12-05_202045,orders,delivered_before_purchase,none,0,99441,,0.0,errors,,False
+2026-12-05_202045,orders,promised_before_purchase,none,0,99441,,0.0,errors,,False
+2026-12-05_202045,order_items,price_vs_product,none,0,112650,,0.0,errors,,False
+2026-12-05_202045,orders,payment_vs_order,none,0,99441,,0.0,errors,,False
+2026-12-05_202045,orders,carrier_before_purchase,kept,166,99441,0.5,0.167,errors,0.167,False
+2026-12-05_202045,orders,delivered_before_carrier,kept,23,99441,0.5,0.023,errors,0.023,False
+2026-12-05_202045,customers,customer_zip_not_in_map,kept,278,99441,0.56,0.28,errors,0.28,False
+2026-12-05_202045,sellers,seller_zip_not_in_map,kept,7,3095,0.5,0.226,errors,0.226,False
+2026-12-05_202045,products,missing_category,kept,610,32951,3.702,1.851,errors,1.851,False
+2026-12-05_202045,orders,missing_values: order_id,none,0,99441,0.5,0.0,validation,0.0,False
+2026-12-05_202045,orders,missing_values: customer_id,none,0,99441,0.5,0.0,validation,0.0,False
+2026-12-05_202045,orders,missing_values: order_status,none,0,99441,0.5,0.0,validation,0.0,False
+2026-12-05_202045,orders,missing_values: order_purchase_timestamp,none,0,99441,0.5,0.0,validation,0.0,False
+2026-12-05_202045,orders,missing_values: order_approved_at,none,160,99441,0.5,0.161,validation,0.161,False
+2026-12-05_202045,orders,missing_values: order_delivered_carrier_date,none,1783,99441,3.586,1.793,validation,1.793,False
+2026-12-05_202045,orders,missing_values: order_delivered_customer_date,none,2965,99441,5.964,2.982,validation,2.982,False
+2026-12-05_202045,orders,missing_values: order_estimated_delivery_date,none,0,99441,0.5,0.0,validation,0.0,False
+2026-12-05_202045,order_items,missing_values: order_id,none,0,112650,0.5,0.0,validation,0.0,False
+2026-12-05_202045,order_items,missing_values: order_item_id,none,0,112650,0.5,0.0,validation,0.0,False
+2026-12-05_202045,order_items,missing_values: product_id,none,0,112650,0.5,0.0,validation,0.0,False
+2026-12-05_202045,order_items,missing_values: seller_id,none,0,112650,0.5,0.0,validation,0.0,False
+2026-12-05_202045,order_items,missing_values: shipping_limit_date,none,0,112650,0.5,0.0,validation,0.0,False
+2026-12-05_202045,order_items,missing_values: price,none,0,112650,0.5,0.0,validation,0.0,False
+2026-12-05_202045,order_items,missing_values: freight_value,none,0,112650,0.5,0.0,validation,0.0,False
+2026-12-05_202045,customers,missing_values: customer_id,none,0,99441,0.5,0.0,validation,0.0,False
+2026-12-05_202045,customers,missing_values: customer_unique_id,none,0,99441,0.5,0.0,validation,0.0,False
+2026-12-05_202045,customers,missing_values: customer_zip_code_prefix,none,0,99441,0.5,0.0,validation,0.0,False
+2026-12-05_202045,customers,missing_values: customer_city,none,0,99441,0.5,0.0,validation,0.0,False
+2026-12-05_202045,customers,missing_values: customer_state,none,0,99441,0.5,0.0,validation,0.0,False
+2026-12-05_202045,sellers,missing_values: seller_id,none,0,3095,0.5,0.0,validation,0.0,False
+2026-12-05_202045,sellers,missing_values: seller_zip_code_prefix,none,0,3095,0.5,0.0,validation,0.0,False
+2026-12-05_202045,sellers,missing_values: seller_city,none,0,3095,0.5,0.0,validation,0.0,False
+2026-12-05_202045,sellers,missing_values: seller_state,none,0,3095,0.5,0.0,validation,0.0,False
+2026-12-05_202045,products,missing_values: product_id,none,0,32951,0.5,0.0,validation,0.0,False
+2026-12-05_202045,products,missing_values: product_category_name,none,610,32951,3.702,1.851,validation,1.851,False
+2026-12-05_202045,products,missing_values: product_name_lenght,none,610,32951,3.702,1.851,validation,1.851,False
+2026-12-05_202045,products,missing_values: product_description_lenght,none,610,32951,3.702,1.851,validation,1.851,False
+2026-12-05_202045,products,missing_values: product_photos_qty,none,610,32951,3.702,1.851,validation,1.851,False
+2026-12-05_202045,products,missing_values: product_weight_g,none,2,32951,0.5,0.006,validation,0.006,False
+2026-12-05_202045,products,missing_values: product_length_cm,none,2,32951,0.5,0.006,validation,0.006,False
+2026-12-05_202045,products,missing_values: product_height_cm,none,2,32951,0.5,0.006,validation,0.006,False
+2026-12-05_202045,products,missing_values: product_width_cm,none,2,32951,0.5,0.006,validation,0.006,False
+2026-12-05_202045,payments,missing_values: order_id,none,0,103886,0.5,0.0,validation,0.0,False
+2026-12-05_202045,payments,missing_values: payment_sequential,none,0,103886,0.5,0.0,validation,0.0,False
+2026-12-05_202045,payments,missing_values: payment_type,none,0,103886,0.5,0.0,validation,0.0,False
+2026-12-05_202045,payments,missing_values: payment_installments,none,0,103886,0.5,0.0,validation,0.0,False
+2026-12-05_202045,payments,missing_values: payment_value,none,0,103886,0.5,0.0,validation,0.0,False
+2026-12-05_202045,reviews,missing_values: review_id,none,0,99224,0.5,0.0,validation,0.0,False
+2026-12-05_202045,reviews,missing_values: order_id,none,0,99224,0.5,0.0,validation,0.0,False
+2026-12-05_202045,reviews,missing_values: review_score,none,0,99224,0.5,0.0,validation,0.0,False
+2026-12-05_202045,reviews,missing_values: review_comment_title,none,87656,99224,98.342,88.342,validation,88.342,False
+2026-12-05_202045,reviews,missing_values: review_comment_message,none,58247,99224,68.703,58.703,validation,58.703,False
+2026-12-05_202045,reviews,missing_values: review_creation_date,none,0,99224,0.5,0.0,validation,0.0,False
+2026-12-05_202045,reviews,missing_values: review_answer_timestamp,none,0,99224,0.5,0.0,validation,0.0,False
+2026-12-05_202045,geolocation,missing_values: geolocation_zip_code_prefix,none,0,1000163,0.5,0.0,validation,0.0,False
+2026-12-05_202045,geolocation,missing_values: geolocation_lat,none,0,1000163,0.5,0.0,validation,0.0,False
+2026-12-05_202045,geolocation,missing_values: geolocation_lng,none,0,1000163,0.5,0.0,validation,0.0,False
+2026-12-05_202045,geolocation,missing_values: geolocation_city,none,0,1000163,0.5,0.0,validation,0.0,False
+2026-12-05_202045,geolocation,missing_values: geolocation_state,none,0,1000163,0.5,0.0,validation,0.0,False
+2026-12-05_202045,category_translation,missing_values: product_category_name,none,0,71,0.5,0.0,validation,0.0,False
+2026-12-05_202045,category_translation,missing_values: product_category_name_english,none,0,71,0.5,0.0,validation,0.0,False
+2026-12-05_202045,orders,duplicate_key: order_id,none,0,99441,0.5,0.0,validation,0.0,False
+2026-12-05_202045,order_items,duplicate_key: order_id+order_item_id,none,0,112650,0.5,0.0,validation,0.0,False
+2026-12-05_202045,customers,duplicate_key: customer_id,none,0,99441,0.5,0.0,validation,0.0,False
+2026-12-05_202045,sellers,duplicate_key: seller_id,none,0,3095,0.5,0.0,validation,0.0,False
+2026-12-05_202045,products,duplicate_key: product_id,none,0,32951,0.5,0.0,validation,0.0,False
+2026-12-05_202045,payments,duplicate_key: order_id+payment_sequential,none,0,103886,0.5,0.0,validation,0.0,False
+2026-12-05_202045,reviews,duplicate_key: review_id+order_id,none,0,99224,0.5,0.0,validation,0.0,False
+2026-12-05_202045,category_translation,duplicate_key: product_category_name,none,0,71,0.5,0.0,validation,0.0,False
+2026-12-05_202045,geolocation,duplicate_key: geolocation_zip_code_prefix,none,981148,1000163,108.099,98.099,validation,98.099,False
+2026-12-05_202045,reviews,multiple_reviews_per_order: order_id,none,551,99224,1.11,0.555,validation,0.555,False
+2026-12-05_202045,order_items,foreign_key: order_id,none,0,112650,0.5,0.0,validation,0.0,False
+2026-12-05_202045,order_items,foreign_key: product_id,none,0,112650,0.5,0.0,validation,0.0,False
+2026-12-05_202045,order_items,foreign_key: seller_id,none,0,112650,0.5,0.0,validation,0.0,False
+2026-12-05_202045,orders,foreign_key: customer_id,none,0,99441,0.5,0.0,validation,0.0,False
+2026-12-05_202045,payments,foreign_key: order_id,none,0,103886,0.5,0.0,validation,0.0,False
+2026-12-05_202045,reviews,foreign_key: order_id,none,0,99224,0.5,0.0,validation,0.0,False
+2026-12-05_202045,customers,foreign_key: customer_zip_code_prefix,none,278,99441,0.56,0.28,validation,0.28,False
+2026-12-05_202045,sellers,foreign_key: seller_zip_code_prefix,none,7,3095,0.5,0.226,validation,0.226,False
+2026-12-05_202045,products,foreign_key: product_category_name,none,13,32341,0.5,0.04,validation,0.04,False
+2026-12-05_202045,orders,unparseable_date: order_purchase_timestamp,none,0,99441,0.5,0.0,validation,0.0,False
+2026-12-05_202045,orders,unparseable_date: order_approved_at,none,0,99441,0.5,0.0,validation,0.0,False
+2026-12-05_202045,orders,unparseable_date: order_delivered_carrier_date,none,0,99441,0.5,0.0,validation,0.0,False
+2026-12-05_202045,orders,unparseable_date: order_delivered_customer_date,none,0,99441,0.5,0.0,validation,0.0,False
+2026-12-05_202045,orders,unparseable_date: order_estimated_delivery_date,none,0,99441,0.5,0.0,validation,0.0,False
+2026-12-05_202045,orders,date_order: order_approved_at < order_purchase_timestamp,none,0,99441,0.5,0.0,validation,0.0,False
+2026-12-05_202045,orders,date_order: order_delivered_carrier_date < order_purchase_timestamp,none,166,99441,0.5,0.167,validation,0.167,False
+2026-12-05_202045,orders,date_order: order_delivered_customer_date < order_purchase_timestamp,none,0,99441,0.5,0.0,validation,0.0,False
+2026-12-05_202045,orders,date_order: order_estimated_delivery_date < order_purchase_timestamp,none,0,99441,0.5,0.0,validation,0.0,False
+2026-12-05_202045,orders,date_order: order_delivered_customer_date < order_delivered_carrier_date,none,23,99441,0.5,0.023,validation,0.023,False
+2026-12-05_202045,orders,status_consistency: delivered status without delivery date,none,8,99441,0.5,0.008,validation,0.008,False
+2026-12-05_202045,orders,status_consistency: delivery date but status is not delivered,none,6,99441,0.5,0.006,validation,0.006,False
+2026-12-05_202045,order_items,invalid_value: price <= 0,none,0,112650,0.5,0.0,validation,0.0,False
+2026-12-05_202045,order_items,invalid_value: freight_value < 0,none,0,112650,0.5,0.0,validation,0.0,False
+2026-12-05_202045,payments,invalid_value: payment_value < 0,none,0,103886,0.5,0.0,validation,0.0,False
+2026-12-05_202045,payments,invalid_value: payment_installments < 1,none,2,103886,0.5,0.002,validation,0.002,False
+2026-12-05_202045,products,invalid_value: product_weight_g <= 0,none,4,32949,0.5,0.012,validation,0.012,False
+2026-12-05_202045,products,invalid_value: product_length_cm <= 0,none,0,32949,0.5,0.0,validation,0.0,False
+2026-12-05_202045,products,invalid_value: product_height_cm <= 0,none,0,32949,0.5,0.0,validation,0.0,False
+2026-12-05_202045,products,invalid_value: product_width_cm <= 0,none,0,32949,0.5,0.0,validation,0.0,False
+2026-12-05_202045,reviews,invalid_value: review_score not in 1..5,none,0,99224,0.5,0.0,validation,0.0,False
+2026-12-05_202045,order_items,extreme_value: price,none,4074,112650,7.234,3.617,validation,3.617,False
+2026-12-05_202045,order_items,extreme_value: freight_value,none,5538,112650,9.832,4.916,validation,4.916,False
+2026-12-05_202045,payments,extreme_value: payment_value,none,4046,103886,7.79,3.895,validation,3.895,False
+2026-12-05_202045,products,extreme_value: product_weight_g,none,3073,32949,18.654,9.327,validation,9.327,False
+2026-12-05_202045,orders,coverage: orders without items,none,775,99441,1.558,0.779,validation,0.779,False
+2026-12-05_202045,orders,coverage: orders without payment,none,1,99441,0.5,0.001,validation,0.001,False
+2026-12-05_202045,orders,coverage: orders without review,none,768,99441,1.544,0.772,validation,0.772,False
